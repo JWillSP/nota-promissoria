@@ -107,7 +107,10 @@ select.sort{margin-left:auto;border:1px solid var(--border);background:var(--sur
 textarea.input{min-height:80px;resize:vertical}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}
 @media(max-width:380px){.grid2{grid-template-columns:1fr}}
-.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:.25rem;background:var(--chip);border-radius:999px;padding:.25rem}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:.25rem;background:var(--chip);border-radius:999px;padding:.25rem}
+@media(max-width:430px){.seg{grid-template-columns:repeat(2,1fr);border-radius:22px}}
+.seg button:disabled{opacity:.45}
+.grid2[hidden]{display:none}
 .seg button{border-radius:999px;padding:.6rem .25rem;font-weight:800;font-size:.9rem;color:var(--dim)}
 .seg button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
 .alert{border-radius:16px;padding:.8rem 1rem;font-size:.9rem;font-weight:700;line-height:1.45;margin-bottom:1rem}
@@ -172,7 +175,7 @@ ol.steps strong{color:var(--text)}
 /* Nota Promissória Digital — versão para baixar (arquivo único).
    Os dados ficam salvos neste aparelho, no navegador (localStorage). */
 var LS_KEY = "nota-promissoria-digital-v1";
-var FREQ_LABEL = { weekly: "Semanal", biweekly: "Quinzenal", monthly: "Mensal" };
+var FREQ_LABEL = { immediate: "À vista", weekly: "Semanal", biweekly: "Quinzenal", monthly: "Mensal" };
 var METHODS = ["Pix", "Dinheiro", "Cartão", "Transferência", "Outro"];
 
 function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
@@ -256,7 +259,7 @@ var I = {
 /* ---------- visões calculadas ---------- */
 function noteView(note) {
   var insts = note.installments.slice().sort(function (a, b) { return a.number - b.number; });
-  var paid = insts.reduce(function (s, i) { return s + i.paidCents; }, 0);
+  var paid = note.frequency === "immediate" ? note.payments[0].amountCents : insts.reduce(function (s, i) { return s + i.paidCents; }, 0);
   var remaining = note.totalCents - paid;
   var open = insts.filter(function (i) { return i.paidCents < i.amountCents; });
   var overdue = open.filter(function (i) { return daysUntil(i.dueDate) < 0; }).length;
@@ -486,12 +489,14 @@ function renderNotas() {
     html += '<section class="card glass empty"><h2 class="title">Nenhuma nota encontrada</h2><p class="muted">Nada combina com a busca ou o filtro escolhido.</p></section>';
   }
   visible.forEach(function (v, idx) {
+    var receipt = v.note.frequency === "immediate" && v.note.payments[0];
     html += '<button type="button" class="card glass note-card rise" style="animation-delay:' + Math.min(idx, 6) * 50 + 'ms" data-action="open-note" data-id="' + v.note.id + '" aria-label="Abrir nota de ' + esc(v.note.clientName) + '">' +
       '<span class="row"><span class="avatar" aria-hidden="true">' + esc(initials(v.note.clientName)) + '</span>' +
-      '<span class="grow"><span class="title">' + esc(v.note.clientName) + '</span><br><span class="muted">' + esc(itemLabel(v.note)) + " · " + v.settledCount + "/" + v.note.installmentsCount + " parcelas pagas</span></span>" +
-      statusPill(v) + "</span>" + progressHtml(v) +
+      '<span class="grow"><span class="title">' + esc(v.note.clientName) + '</span><br><span class="muted">' + esc(itemLabel(v.note)) + " · " +
+      (receipt ? "À vista" : v.settledCount + "/" + v.note.installmentsCount + " parcelas pagas") + "</span></span>" +
+      statusPill(v) + "</span>" + (receipt ? "" : progressHtml(v)) +
       '<span class="row" style="margin-top:.7rem"><span class="grow muted">' +
-      (v.next ? "Próxima: parcela " + v.next.number + " · " + esc(fmtDate(v.next.dueDate)) + " (" + esc(dueLabel(v.next.dueDate)) + ")" : "Todas as parcelas pagas") +
+      (receipt ? esc(receipt.method) + " · " + fmtDate(receipt.paidAt) : v.next ? "Próxima: parcela " + v.next.number + " · " + esc(fmtDate(v.next.dueDate)) + " (" + esc(dueLabel(v.next.dueDate)) + ")" : "Todas as parcelas pagas") +
       '</span><strong>' + (v.remaining > 0 ? brl(v.remaining) + " a receber" : brl(v.note.totalCents)) + "</strong></span></button>";
   });
   return html;
@@ -554,17 +559,19 @@ function renderEstoque() {
 /* ---------- render: detalhe da nota ---------- */
 function renderDetail(note) {
   var v = noteView(note);
+  var immediate = note.frequency === "immediate";
   var html = '<button type="button" class="btn secondary small" data-action="back" style="margin-bottom:1rem">' + I.back + " Voltar às notas</button>";
   html += '<section class="card glass rise" aria-label="Detalhes da nota">' +
     '<div class="row"><span class="avatar" aria-hidden="true">' + esc(initials(note.clientName)) + '</span>' +
     '<div class="grow"><h2 class="title" style="font-size:1.3rem">' + esc(note.clientName) + '</h2><p class="muted">' + esc(itemLabel(note)) +
     (note.clientContact ? " · " + esc(note.clientContact) : "") + "</p></div>" + statusPill(v) + "</div>" +
-    progressHtml(v) +
+    (immediate ? "" : progressHtml(v)) +
     '<div style="margin-top:.8rem">' +
     '<div class="kv"><span class="k">Valor total</span><span class="v">' + brl(note.totalCents) + "</span></div>" +
+    (immediate ? '<div class="kv"><span class="k">Pagamento</span><span class="v">À vista</span></div>' :
     '<div class="kv"><span class="k">Já pago</span><span class="v">' + brl(v.paid) + "</span></div>" +
     '<div class="kv"><span class="k">Saldo a receber</span><span class="v">' + brl(Math.max(0, v.remaining)) + "</span></div>" +
-    '<div class="kv"><span class="k">Parcelas</span><span class="v">' + note.installmentsCount + "× · " + FREQ_LABEL[note.frequency] + " · " + v.settledCount + " pagas</span></div>" +
+    '<div class="kv"><span class="k">Parcelas</span><span class="v">' + note.installmentsCount + "× · " + FREQ_LABEL[note.frequency] + " · " + v.settledCount + " pagas</span></div>") +
     (note.notes ? '<div class="kv"><span class="k">Observações</span><span class="v">' + esc(note.notes) + "</span></div>" : "") +
     "</div>" +
     '<div class="actions">' +
@@ -572,7 +579,7 @@ function renderDetail(note) {
     '<button type="button" class="btn secondary small" data-action="delete-note" data-id="' + note.id + '" style="color:var(--red)">' + I.trash + " Excluir nota</button>" +
     "</div></section>";
 
-  html += '<section class="card glass rise" aria-label="Parcelas"><h2 class="title">Parcelas</h2>';
+  if (!immediate) html += '<section class="card glass rise" aria-label="Parcelas"><h2 class="title">Parcelas</h2>';
   v.insts.forEach(function (inst) {
     var rest = inst.amountCents - inst.paidCents;
     var done = rest <= 0, late = !done && daysUntil(inst.dueDate) < 0;
@@ -585,15 +592,15 @@ function renderDetail(note) {
         '<button type="button" class="btn small" data-action="pay" data-note="' + note.id + '" data-inst="' + inst.id + '">' + I.check + " Receber</button>") +
       "</div>";
   });
-  html += "</section>";
+  if (!immediate) html += "</section>";
 
   var pays = note.payments.slice().sort(function (a, b) { return b.paidAt.localeCompare(a.paidAt) || String(b.id).localeCompare(String(a.id)); });
   html += '<section class="card glass rise" aria-label="Histórico de quitações"><h2 class="title">Histórico de quitações</h2>';
   if (pays.length === 0) html += '<p class="muted" style="margin-top:.5rem">Nenhum recebimento registrado ainda. Toque em “Receber” numa parcela para registrar uma quitação total ou parcial.</p>';
   pays.forEach(function (p) {
-    html += '<div class="inst"><span class="inst-num done">✓</span><div class="grow"><strong>' + brl(p.amountCents) + "</strong> · parcela " + p.installmentNumber +
+    html += '<div class="inst"><span class="inst-num done">✓</span><div class="grow"><strong>' + brl(p.amountCents) + "</strong>" + (immediate ? "" : " · parcela " + p.installmentNumber) +
       '<div class="muted">' + esc(fmtDate(p.paidAt)) + " · " + esc(p.method) + (p.note ? " · " + esc(p.note) : "") + "</div></div>" +
-      '<button type="button" class="iconbtn" data-action="delete-payment" data-note="' + note.id + '" data-id="' + p.id + '" aria-label="Remover este pagamento do histórico">' + I.trash + "</button></div>";
+      (immediate ? "" : '<button type="button" class="iconbtn" data-action="delete-payment" data-note="' + note.id + '" data-id="' + p.id + '" aria-label="Remover este pagamento do histórico">' + I.trash + "</button>") + "</div>";
   });
   html += "</section>";
   return html;
@@ -635,6 +642,7 @@ function bindInputs() {
 
 /* ---------- folhas (modais) ---------- */
 function openSheet(title, bodyHtml) {
+  document.getElementById("toast-root").replaceChildren();
   document.getElementById("sheet-root").innerHTML =
     '<div class="sheet-wrap" role="dialog" aria-modal="true" aria-label="' + esc(title) + '">' +
     '<button type="button" class="sheet-bg" data-action="close-sheet" aria-label="Fechar"></button>' +
@@ -833,6 +841,16 @@ function buildInstallments(totalCents, count, firstDue, freq, alreadyPaid) {
   }
   return list;
 }
+function paymentFields(prefix, paidAt, method, maxDate) {
+  return '<div class="grid2" id="' + prefix + '-payment"><div class="field"><label for="' + prefix + '-date">Data do recebimento</label>' +
+    '<input class="input" id="' + prefix + '-date" type="date" value="' + esc(paidAt) + '"' + (maxDate ? ' max="' + maxDate + '"' : '') + '></div>' +
+    '<div class="field"><label for="' + prefix + '-method">Forma de pagamento</label><select class="input" id="' + prefix + '-method">' +
+    METHODS.map(function (m) { return '<option' + (m === method ? ' selected' : '') + '>' + m + "</option>"; }).join("") + "</select></div></div>";
+}
+function immediateTerms(total, id, paidAt, method) {
+  return { installmentsCount: 0, firstDueDate: null, installments: [],
+    payments: [{ id: id, amountCents: total, paidAt: paidAt, method: method }] };
+}
 function openNoteForm(note, preselectStockId) {
   var editing = !!note;
   var v = note || { clientName: "", clientContact: "", item: "", stockItemId: preselectStockId || null, itemQuantity: 1,
@@ -842,6 +860,8 @@ function openNoteForm(note, preselectStockId) {
     if (pre && pre.priceCents > 0) v.totalCents = pre.priceCents * v.itemQuantity;
   }
   var available = function (s) { return s.quantity + (editing && note.stockItemId === s.id ? note.itemQuantity : 0); };
+  var receipt = v.frequency === "immediate" && v.payments[0];
+  var hasPayments = editing && note.payments.length > 0;
   var itemField;
   if (state.stock.length === 0) {
     itemField = '<div class="field"><span class="lab">Item vendido (do estoque) *</span><div class="alert amber" style="margin:0">' +
@@ -867,20 +887,35 @@ function openNoteForm(note, preselectStockId) {
     '<div class="field"><label for="nf-client">Nome do cliente *</label><input class="input" id="nf-client" placeholder="Ex.: Maria Silva" value="' + esc(v.clientName) + '"></div>' +
     '<div class="field"><label for="nf-contact">WhatsApp / telefone (opcional)</label><input class="input" id="nf-contact" inputmode="tel" placeholder="Ex.: (11) 98765-4321" value="' + esc(v.clientContact) + '"></div>' +
     itemField +
-    '<div class="grid2"><div>' + moneyField("nf-total", "Valor total *", v.totalCents) + "</div>" +
-    '<div class="field"><label for="nf-count">Nº de parcelas</label><input class="input" id="nf-count" inputmode="numeric" value="' + v.installmentsCount + '"></div></div>' +
-    '<div class="field"><span class="lab">Frequência das parcelas</span><div class="seg" role="group" aria-label="Frequência das parcelas" id="nf-freq">' +
+    moneyField("nf-total", "Valor total *", v.totalCents) +
+    '<div class="field"><span class="lab">Condição de pagamento</span><div class="seg" role="group" aria-label="Condição de pagamento" id="nf-freq">' +
     Object.keys(FREQ_LABEL).map(function (f) {
-      return '<button type="button" data-freq="' + f + '" aria-pressed="' + (v.frequency === f) + '">' + FREQ_LABEL[f] + "</button>";
-    }).join("") + "</div></div>" +
-    '<div class="field"><label for="nf-first">Primeiro vencimento *</label><input class="input" id="nf-first" type="date" value="' + esc(v.firstDueDate) + '"></div>' +
+      var locked = hasPayments && (f === "immediate") !== !!receipt;
+      return '<button type="button" data-freq="' + f + '" aria-pressed="' + (v.frequency === f) + '"' + (locked ? ' disabled' : '') + '>' + FREQ_LABEL[f] + "</button>";
+    }).join("") + "</div>" +
+    (hasPayments ? '<p class="muted">Com recebimentos registrados, não é possível trocar entre à vista e parcelado.</p>' : "") + "</div>" +
+    '<div class="grid2" id="nf-terms"><div class="field"><label for="nf-count">Nº de parcelas</label><input class="input" id="nf-count" inputmode="numeric" value="' + v.installmentsCount + '"></div>' +
+    '<div class="field"><label for="nf-first">Primeiro vencimento *</label><input class="input" id="nf-first" type="date" value="' + esc(v.firstDueDate) + '"></div></div>' +
+    paymentFields("nf", receipt ? receipt.paidAt : todayIso(), receipt && receipt.method, todayIso()) +
     '<div class="field"><label for="nf-notes">Observações (opcional)</label><textarea class="input" id="nf-notes" placeholder="Ex.: entrada combinada, garantia, endereço…">' + esc(v.notes) + "</textarea></div>" +
     '<div id="nf-summary"></div><div id="nf-error"></div>' +
-    '<button type="submit" class="btn block">' + (editing ? "Salvar alterações" : "Criar nota e debitar do estoque") + "</button></form>");
+    '<button type="submit" class="btn block"></button></form>');
 
   var freq = v.frequency;
   var root = document.getElementById("sheet-root");
   bindMoneyInputs(root);
+  function updateTerms() {
+    var immediate = freq === "immediate";
+    root.querySelector("#nf-terms").hidden = immediate;
+    root.querySelector("#nf-payment").hidden = !immediate;
+    root.querySelector("#nf-date").disabled = !immediate;
+    root.querySelector("#nf-first").disabled = immediate;
+    root.querySelector('label[for="nf-client"]').textContent = immediate ? "Nome do cliente (opcional)" : "Nome do cliente *";
+    root.querySelector('[type="submit"]').textContent = editing ? "Salvar alterações" :
+      immediate ? "Confirmar venda e recebimento" : "Criar nota e debitar do estoque";
+    root.querySelector("#nf-error").textContent = "";
+  }
+  updateTerms();
   function selectedStock() {
     var sel = document.getElementById("nf-item");
     if (!sel || !sel.value) return null;
@@ -899,7 +934,9 @@ function openNoteForm(note, preselectStockId) {
       else hint.textContent = "";
     }
     var sum = document.getElementById("nf-summary");
-    if (total > 0) {
+    if (freq === "immediate") {
+      sum.innerHTML = '<div class="alert green" role="status">Ao salvar, a venda ficará quitada com ' + brl(total) + ' recebidos à vista.</div>';
+    } else if (total > 0) {
       var per = Math.floor(total / count);
       sum.innerHTML = '<div class="alert green" role="status">' + count + "× de " + brl(per) +
         (total % count ? " (primeiras com centavos de ajuste)" : "") +
@@ -922,6 +959,7 @@ function openNoteForm(note, preselectStockId) {
   root.querySelectorAll("#nf-freq button").forEach(function (b) {
     b.addEventListener("click", function () {
       freq = b.getAttribute("data-freq");
+      updateTerms();
       root.querySelectorAll("#nf-freq button").forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
       refresh();
     });
@@ -940,18 +978,22 @@ function openNoteForm(note, preselectStockId) {
     var total = moneyValue("nf-total");
     var count = Math.max(1, Math.min(60, Number(document.getElementById("nf-count").value) || 1));
     var first = document.getElementById("nf-first").value;
-    if (!client) return err("Informe o nome do cliente.");
+    var immediate = freq === "immediate";
+    var paidAt = document.getElementById("nf-date").value;
+    if (!client && !immediate) return err("Informe o nome do cliente.");
     if (!s) return err(state.stock.length === 0 ? "Cadastre o item na aba Estoque primeiro; depois ele aparece aqui para selecionar." : "Selecione o item vendido na lista do estoque.");
     if (qty() > available(s)) return err('Estoque insuficiente: há ' + available(s) + (available(s) === 1 ? " unidade" : " unidades") + ' de "' + s.name + '".');
     if (total <= 0) return err("Informe o valor total da venda.");
-    if (!first) return err("Escolha a data do primeiro vencimento.");
+    if (immediate && (!paidAt || paidAt > todayIso())) return err("Informe uma data de recebimento até hoje.");
+    if (!immediate && !first) return err("Escolha a data do primeiro vencimento.");
     var data = {
-      clientName: client,
+      clientName: client || "Consumidor final",
       clientContact: document.getElementById("nf-contact").value.trim(),
       item: s.name, stockItemId: s.id, barcode: s.barcode || "", itemQuantity: qty(),
       totalCents: total, installmentsCount: count, frequency: freq, firstDueDate: first,
       notes: document.getElementById("nf-notes").value.trim()
     };
+    if (immediate) Object.assign(data, immediateTerms(total, receipt ? receipt.id : uid(), paidAt, document.getElementById("nf-method").value));
     if (editing) {
       var oldItem = state.stock.find(function (x) { return x.id === note.stockItemId; });
       if (oldItem) oldItem.quantity += note.itemQuantity;
@@ -959,7 +1001,7 @@ function openNoteForm(note, preselectStockId) {
       var paidSoFar = note.installments.reduce(function (sum, i) { return sum + i.paidCents; }, 0);
       var structureChanged = note.totalCents !== total || note.installmentsCount !== count || note.firstDueDate !== first || note.frequency !== freq;
       Object.assign(note, data);
-      if (structureChanged) {
+      if (!immediate && structureChanged) {
         note.installments = buildInstallments(total, count, first, freq, Math.min(paidSoFar, total));
         note.payments.forEach(function (p) {
           var inst = note.installments[p.installmentNumber - 1] || note.installments[note.installments.length - 1];
@@ -970,11 +1012,13 @@ function openNoteForm(note, preselectStockId) {
     } else {
       s.quantity -= qty();
       data.id = uid(); data.createdAt = new Date().toISOString();
-      data.installments = buildInstallments(total, count, first, freq, 0);
-      data.payments = [];
+      if (!immediate) {
+        data.installments = buildInstallments(total, count, first, freq, 0);
+        data.payments = [];
+      }
       state.notes.unshift(data);
       ui.tab = "notas"; ui.detailId = null;
-      toast("Nota criada, parcelas geradas e estoque debitado automaticamente.");
+      toast(immediate ? "Venda à vista recebida e estoque atualizado." : "Nota criada, parcelas geradas e estoque debitado automaticamente.");
     }
     save(); closeSheet(); render();
   });
@@ -992,9 +1036,7 @@ function openPaymentForm(note, inst) {
     '<div class="actions" style="margin:-.4rem 0 1rem"><button type="button" class="chip" id="pf-full">Quitar parcela</button>' +
     '<button type="button" class="chip" id="pf-half">Metade</button></div>' +
     '<p class="muted" id="pf-hint" role="status" style="margin-bottom:1rem"></p>' +
-    '<div class="grid2"><div class="field"><label for="pf-date">Data do recebimento</label><input class="input" id="pf-date" type="date" value="' + todayIso() + '"></div>' +
-    '<div class="field"><label for="pf-method">Forma de pagamento</label><select class="input" id="pf-method">' +
-    METHODS.map(function (m) { return '<option value="' + m + '">' + m + "</option>"; }).join("") + "</select></div></div>" +
+    paymentFields("pf", todayIso()) +
     '<div class="field"><label for="pf-note">Observação (opcional)</label><input class="input" id="pf-note" placeholder="Ex.: pagou na loja, comprovante no WhatsApp…"></div>' +
     '<div id="pf-error"></div>' +
     '<button type="submit" class="btn block">' + I.check + " Registrar recebimento</button></form>");
@@ -1123,7 +1165,7 @@ document.addEventListener("click", function (e) {
   }
   else if (action === "delete-payment") {
     var n3 = state.notes.find(function (n) { return n.id === el.getAttribute("data-note"); });
-    if (!n3) return;
+    if (!n3 || n3.frequency === "immediate") return;
     var pay = n3.payments.find(function (p) { return p.id === id; });
     if (!pay) return;
     confirmSheet("Remover este pagamento?",
