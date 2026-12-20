@@ -1,0 +1,1042 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#0b6b5a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Nota Promissória">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%230b6b5a'/%3E%3Cpath d='M28 20h44v60l-7-5-8 5-7-5-7 5-8-5-7 5z' fill='white'/%3E%3Cpath d='M38 38h24M38 50h24M38 62h14' stroke='%230b6b5a' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%230b6b5a'/%3E%3Cpath d='M28 20h44v60l-7-5-8 5-7-5-7 5-8-5-7 5z' fill='white'/%3E%3Cpath d='M38 38h24M38 50h24M38 62h14' stroke='%230b6b5a' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E">
+<title>Nota Promissória Digital</title>
+<style>
+/* Sem fontes externas: usa a fonte do próprio aparelho (SF Pro no iPhone),
+   para o arquivo baixado abrir igual mesmo sem internet. */
+*{box-sizing:border-box}
+:root{color-scheme:light dark;--bg:#e7f1ec;--surface:rgba(255,255,255,.68);--surface-solid:#fff;--text:#0c201b;--dim:#4d6a63;--border:rgba(12,60,50,.13);--accent:#0b6b5a;--on-accent:#fff;--mint:#07855c;--amber:#a34d03;--amber-bg:rgba(245,158,11,.18);--red:#c81e1e;--red-bg:rgba(220,38,38,.12);--green-bg:rgba(14,159,110,.15);--chip:rgba(12,60,50,.07);--shadow:0 18px 40px -18px rgba(6,50,40,.35)}
+@media(prefers-color-scheme:dark){:root{--bg:#071512;--surface:rgba(22,42,37,.66);--surface-solid:#12241f;--text:#eaf5f0;--dim:#a7c2ba;--border:rgba(180,230,210,.15);--accent:#2dd4bf;--on-accent:#04231c;--mint:#34d399;--amber:#fbbf24;--amber-bg:rgba(245,158,11,.18);--red:#f87171;--red-bg:rgba(248,113,113,.16);--green-bg:rgba(52,211,153,.16);--chip:rgba(255,255,255,.08);--shadow:0 18px 40px -18px rgba(0,0,0,.7)}}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;letter-spacing:-.01em;background:var(--bg);color:var(--text);padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;min-height:44px}
+button:active{transform:scale(.97)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.aurora{position:fixed;inset:0;z-index:-1;overflow:hidden;background:var(--bg)}
+.aurora:before,.aurora:after{content:"";position:absolute;border-radius:9999px;filter:blur(70px)}
+.aurora:before{width:70vmax;height:70vmax;top:-35vmax;right:-20vmax;background:radial-gradient(circle,rgba(45,212,191,.55),transparent 65%)}
+.aurora:after{width:60vmax;height:60vmax;bottom:-30vmax;left:-25vmax;background:radial-gradient(circle,rgba(52,211,153,.45),transparent 65%)}
+@media(prefers-color-scheme:dark){.aurora:before{background:radial-gradient(circle,rgba(13,148,136,.5),transparent 65%)}.aurora:after{background:radial-gradient(circle,rgba(5,120,90,.45),transparent 65%)}}
+.glass{background:var(--surface);-webkit-backdrop-filter:blur(22px) saturate(1.6);backdrop-filter:blur(22px) saturate(1.6);border:1px solid var(--border);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),var(--shadow)}
+.wrap{max-width:48rem;margin:0 auto;padding:1rem 1rem 8.5rem}
+@media(min-width:640px){.wrap{padding-left:1.5rem;padding-right:1.5rem}}
+.topbar{display:flex;gap:.5rem;align-items:center;margin-bottom:1rem}
+.tabs{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:.25rem;border-radius:999px;padding:.25rem}
+.tab{display:flex;align-items:center;justify-content:center;gap:.5rem;border-radius:999px;padding:.65rem .5rem;font-weight:800;color:var(--dim);position:relative}
+.tab[aria-selected="true"]{background:var(--accent);color:var(--on-accent);box-shadow:0 8px 20px -8px rgba(6,50,40,.6)}
+.badge{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:var(--red);color:#fff;font-size:11px;font-weight:800}
+.gear{width:48px;height:48px;flex:0 0 48px;border-radius:999px;display:flex;align-items:center;justify-content:center;color:var(--dim)}
+svg.ic{width:20px;height:20px;flex:0 0 auto}
+.card{border-radius:28px;padding:1.25rem;margin-bottom:1rem}
+@media(min-width:640px){.card{padding:1.5rem}}
+.eyebrow{font-size:.875rem;font-weight:700;color:var(--dim);margin:0}
+.big{font-size:2.3rem;line-height:1.1;font-weight:800;letter-spacing:-.02em;margin:.25rem 0 0;overflow-wrap:anywhere}
+@media(min-width:640px){.big{font-size:3rem}}
+.sub{font-size:.9rem;font-weight:600;color:var(--dim);margin:.4rem 0 0;line-height:1.45}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem;margin-top:1.1rem}
+.stat{background:var(--chip);border-radius:20px;padding:.8rem .7rem;min-width:0}
+.stat .v{font-weight:800;font-size:1rem;overflow-wrap:anywhere}
+.stat .l{font-size:.75rem;font-weight:700;color:var(--dim);margin-top:.15rem;line-height:1.3}
+@media(max-width:420px){.stats{grid-template-columns:1fr 1fr 1fr;gap:.45rem}.stat{padding:.65rem .5rem}.stat .v{font-size:.88rem}}
+.pill{display:inline-flex;align-items:center;border-radius:999px;padding:.28rem .65rem;font-size:.75rem;font-weight:800;white-space:nowrap}
+.pill.green{background:var(--green-bg);color:var(--mint)}.pill.red{background:var(--red-bg);color:var(--red)}.pill.amber{background:var(--amber-bg);color:var(--amber)}.pill.gray{background:var(--chip);color:var(--dim)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;border-radius:999px;padding:.8rem 1.3rem;font-weight:800;background:var(--accent);color:var(--on-accent);box-shadow:0 12px 24px -10px rgba(6,50,40,.55);text-decoration:none;min-height:48px}
+.btn.secondary{background:var(--chip);color:var(--text);box-shadow:none}
+.btn.whats{background:#128c4a;color:#fff}
+@media(prefers-color-scheme:dark){.btn.whats{background:#22c55e;color:#052e16}}
+.btn.block{width:100%}
+.btn.small{padding:.55rem 1rem;min-height:44px;font-size:.9rem}
+.iconbtn{width:44px;height:44px;flex:0 0 44px;border-radius:999px;background:var(--chip);display:inline-flex;align-items:center;justify-content:center}
+.avatar{width:48px;height:48px;flex:0 0 48px;border-radius:999px;background:linear-gradient(135deg,#0d9488,#059669);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;box-shadow:0 10px 20px -10px rgba(6,50,40,.6)}
+.avatar.red{background:var(--red-bg);color:var(--red);box-shadow:none}
+.avatar.amber{background:var(--amber-bg);color:var(--amber);box-shadow:none}
+.row{display:flex;align-items:center;gap:.75rem}
+.grow{flex:1;min-width:0}
+h1,h2,h3{margin:0}
+.title{font-size:1.12rem;font-weight:800;line-height:1.3;overflow-wrap:anywhere}
+.muted{color:var(--dim);font-size:.9rem;font-weight:600;line-height:1.45}
+.progress{display:flex;align-items:center;gap:.5rem;margin-top:.8rem}
+.track{flex:1;height:8px;border-radius:999px;background:var(--chip);overflow:hidden}
+.fill{height:100%;border-radius:999px;background:linear-gradient(90deg,#059669,#2dd4bf);transition:width .5s}
+.pct{font-size:.75rem;font-weight:800;color:var(--dim)}
+.searchbar{display:flex;align-items:center;gap:.5rem;border-radius:999px;padding:.25rem .4rem .25rem 1rem;margin-bottom:.75rem;color:var(--dim)}
+.searchbar input{flex:1;min-width:0;border:0;background:transparent;outline:none;padding:.6rem 0;font-size:1rem;color:var(--text)}
+.searchbar input::placeholder{color:var(--dim)}
+.chips{display:flex;flex-wrap:wrap;gap:.45rem;margin-bottom:.9rem;align-items:center}
+.chip{border-radius:999px;padding:.55rem 1rem;font-weight:800;font-size:.88rem;background:var(--chip);color:var(--dim);min-height:44px}
+.chip[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
+select.sort{margin-left:auto;border:1px solid var(--border);background:var(--surface);border-radius:999px;padding:.55rem .8rem;font-weight:700;font-size:.88rem;min-height:44px;max-width:100%}
+.note-card{width:100%;text-align:left;display:block}
+.reminder{display:flex;gap:.75rem;align-items:center;padding:.85rem 0;border-top:1px solid var(--border)}
+.reminder:first-of-type{border-top:0}
+.empty{text-align:center;padding:2rem 1.25rem}
+.empty .avatar{margin:0 auto 1rem;width:64px;height:64px;flex-basis:64px}
+.fab{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(1rem + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:40;display:inline-flex;align-items:center;gap:.5rem;background:var(--accent);color:var(--on-accent);font-weight:800;border-radius:999px;padding:1rem 1.6rem;box-shadow:0 18px 36px -12px rgba(6,50,40,.65);white-space:nowrap}
+.fab:active{transform:translateX(-50%) scale(.97)}
+.sheet-wrap{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center}
+.sheet-bg{position:absolute;inset:0;background:rgba(0,0,0,.42);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);width:100%;height:100%}
+.sheet{position:relative;width:100%;max-height:92dvh;overflow-y:auto;border-radius:28px 28px 0 0;padding:1.25rem 1.25rem calc(1.25rem + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));animation:sheetup .38s cubic-bezier(.22,1,.36,1) both}
+@media(min-width:640px){.sheet-wrap{align-items:center}.sheet{max-width:32rem;border-radius:28px}}
+@keyframes sheetup{from{transform:translateY(100%)}to{transform:translateY(0)}}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.rise{animation:rise .45s cubic-bezier(.22,1,.36,1) both}
+@media(prefers-reduced-motion:reduce){.rise,.sheet{animation:none}button:active,.fab:active{transform:none}.fab{transform:translateX(-50%)}}
+.field{margin-bottom:1rem}
+.field label,.field .lab{display:block;font-size:.88rem;font-weight:800;color:var(--dim);margin-bottom:.4rem}
+.input{width:100%;border:1px solid var(--border);background:rgba(255,255,255,.5);border-radius:16px;padding:.8rem 1rem;font-size:1rem;outline:none;min-height:48px}
+@media(prefers-color-scheme:dark){.input{background:rgba(255,255,255,.05)}}
+.input:focus{border-color:var(--accent)}
+textarea.input{min-height:80px;resize:vertical}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}
+@media(max-width:380px){.grid2{grid-template-columns:1fr}}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:.25rem;background:var(--chip);border-radius:999px;padding:.25rem}
+.seg button{border-radius:999px;padding:.6rem .25rem;font-weight:800;font-size:.9rem;color:var(--dim)}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
+.alert{border-radius:16px;padding:.8rem 1rem;font-size:.9rem;font-weight:700;line-height:1.45;margin-bottom:1rem}
+.alert.red{background:var(--red-bg);color:var(--red)}
+.alert.amber{background:var(--amber-bg);color:var(--text)}
+.alert.green{background:var(--green-bg);color:var(--text)}
+.qty{display:flex;align-items:center;gap:.35rem}
+.qty .iconbtn{width:44px;height:44px}
+.qty input{width:64px;text-align:center;border:1px solid var(--border);background:rgba(255,255,255,.5);border-radius:14px;padding:.6rem .25rem;font-weight:800;outline:none;min-height:44px}
+@media(prefers-color-scheme:dark){.qty input{background:rgba(255,255,255,.05)}}
+.inst{display:flex;gap:.75rem;align-items:center;padding:.9rem 0;border-top:1px solid var(--border);flex-wrap:wrap}
+.inst:first-of-type{border-top:0}
+.inst-num{width:40px;height:40px;flex:0 0 40px;border-radius:999px;background:var(--chip);display:flex;align-items:center;justify-content:center;font-weight:800}
+.inst-num.done{background:var(--green-bg);color:var(--mint)}
+.inst-num.late{background:var(--red-bg);color:var(--red)}
+.actions{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1rem}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(5.5rem + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:80;max-width:min(92vw,28rem);background:var(--text);color:var(--bg);font-weight:700;font-size:.92rem;line-height:1.4;border-radius:18px;padding:.85rem 1.1rem;box-shadow:0 18px 36px -12px rgba(0,0,0,.5);text-align:center}
+ol.steps{margin:.6rem 0 0;padding-left:1.3rem;color:var(--dim);font-weight:600;font-size:.92rem;line-height:1.55}
+ol.steps li{margin-bottom:.4rem}
+ol.steps strong{color:var(--text)}
+.filebox{margin-top:1rem;padding:.8rem 1rem;border:1px dashed var(--border);border-radius:16px;background:var(--chip);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.88rem;font-weight:700;overflow-wrap:anywhere;text-align:center}
+.kv{display:flex;justify-content:space-between;gap:1rem;padding:.45rem 0;font-size:.94rem}
+.kv .k{color:var(--dim);font-weight:700}.kv .v{font-weight:800;text-align:right;overflow-wrap:anywhere}
+.divider{border:0;border-top:1px solid var(--border);margin:1.1rem 0}
+</style>
+</head>
+<body>
+<div class="aurora" aria-hidden="true"></div>
+<div class="wrap">
+  <div class="topbar">
+    <div class="tabs glass" role="tablist" aria-label="Seções">
+      <button type="button" class="tab" id="tab-notas" role="tab" aria-selected="true" data-action="tab" data-tab="notas"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg> Notas</button>
+      <button type="button" class="tab" id="tab-estoque" role="tab" aria-selected="false" data-action="tab" data-tab="estoque"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/></svg> Estoque</button>
+    </div>
+    <button type="button" class="gear glass" data-action="settings" aria-label="Configurações: baixar o app, chave Pix e assinatura" id="gear-btn"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg></button>
+  </div>
+  <main id="app">
+    <!-- Conteúdo estático de reserva: aparece na pré-visualização do arquivo
+         (WhatsApp/Arquivos no iPhone), que não executa o JavaScript do app.
+         No Safari, o script substitui isto pela tela do app ao abrir. -->
+    <section class="card glass" aria-label="Como abrir o app">
+      <div class="row"><span class="avatar"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span>
+      <div class="grow"><h2 class="title" style="font-size:1.3rem">Nota Promissória Digital</h2>
+      <p class="muted">Estoque, parcelas, quitações e lembretes no WhatsApp — tudo salvo no seu aparelho.</p></div></div>
+      <div class="alert amber" role="status" style="margin-top:1rem">Se você está lendo esta mensagem, o arquivo abriu na <strong>pré-visualização</strong> (por exemplo, dentro do WhatsApp ou do app Arquivos). Nessa pré-visualização o app não carrega — é por isso que a tela parecia em branco, só com o fundo verde. Para usar o app, abra o arquivo no <strong>Safari</strong>:</div>
+      <ol class="steps">
+        <li>Toque no botão <strong>Compartilhar</strong> — o quadrado com a seta para cima, no topo desta tela.</li>
+        <li>Escolha <strong>“Abrir no Safari”</strong> (ou o Safari na lista de apps). Se não aparecer, escolha <strong>“Salvar em Arquivos”</strong>, abra o app Arquivos, toque e segure o arquivo, toque em Compartilhar e procure o Safari.</li>
+        <li>Com o app aberto no Safari, ele carrega completo: abas <strong>Notas</strong> e <strong>Estoque</strong>, botão Nova nota e a engrenagem de configurações.</li>
+        <li>Para deixar o ícone na tela inicial: no Safari, toque em <strong>Compartilhar</strong>, role a lista e toque em <strong>“Adicionar à Tela de Início”</strong>, depois em <strong>“Adicionar”</strong>.</li>
+      </ol>
+      <p class="muted" style="margin-top:.8rem">Comece cadastrando os itens na aba <strong>Estoque</strong>; ao vender, você seleciona o item na nota e a baixa do estoque é automática. Salve sua chave Pix na engrenagem para ela entrar nos lembretes do WhatsApp.</p>
+    </section>
+  </main>
+</div>
+<button type="button" class="fab" id="fab" data-action="fab"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> Nova nota</button>
+<div id="sheet-root"></div>
+<div id="toast-root" aria-live="polite"></div>
+<input type="file" id="import-file" accept="application/json,.json" hidden aria-label="Importar cópia de segurança">
+<script>
+"use strict";
+/* Nota Promissória Digital — versão para baixar (arquivo único).
+   Os dados ficam salvos neste aparelho, no navegador (localStorage). */
+var LS_KEY = "nota-promissoria-digital-v1";
+var FREQ_LABEL = { weekly: "Semanal", biweekly: "Quinzenal", monthly: "Mensal" };
+var METHODS = ["Pix", "Dinheiro", "Cartão", "Transferência", "Outro"];
+
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+function brl(cents) { return (cents / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" }); }
+function todayIso() { var d = new Date(), p = function (n) { return String(n).padStart(2, "0"); }; return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()); }
+function parseIso(iso) { return new Date(iso + "T00:00:00"); }
+function daysUntil(iso) { return Math.round((parseIso(iso) - parseIso(todayIso())) / 86400000); }
+function fmtDate(iso) { return parseIso(iso).toLocaleDateString("pt-BR", { day: "2-digit", month: "short", year: "numeric" }); }
+function dueLabel(iso) { var d = daysUntil(iso); if (d < -1) return "venceu há " + (-d) + " dias"; if (d === -1) return "venceu ontem"; if (d === 0) return "vence hoje"; if (d === 1) return "vence amanhã"; return "vence em " + d + " dias"; }
+function addPeriod(iso, freq, steps) {
+  var parts = iso.split("-").map(Number), y = parts[0], m = parts[1], d = parts[2];
+  if (freq === "monthly") {
+    var t = new Date(Date.UTC(y, m - 1 + steps, 1));
+    var last = new Date(Date.UTC(t.getUTCFullYear(), t.getUTCMonth() + 1, 0)).getUTCDate();
+    t.setUTCDate(Math.min(d, last));
+    return t.toISOString().slice(0, 10);
+  }
+  var date = new Date(Date.UTC(y, m - 1, d));
+  date.setUTCDate(date.getUTCDate() + (freq === "weekly" ? 7 : 14) * steps);
+  return date.toISOString().slice(0, 10);
+}
+function normalize(s) { return String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""); }
+function initials(name) { return name.trim().split(/\s+/).slice(0, 2).map(function (w) { return (w[0] || "").toUpperCase(); }).join("") || "?"; }
+function phoneDigits(contact) {
+  var d = String(contact || "").replace(/\D/g, "");
+  if (d.length === 10 || d.length === 11) return "55" + d;
+  if ((d.length === 12 || d.length === 13) && d.indexOf("55") === 0) return d;
+  return null;
+}
+
+/* ---------- estado ---------- */
+function emptyState() { return { stock: [], notes: [], settings: { pixKey: "", signature: "" } }; }
+var state = loadState();
+function loadState() {
+  try {
+    var raw = localStorage.getItem(LS_KEY);
+    if (!raw) return emptyState();
+    var s = JSON.parse(raw);
+    if (!s || !Array.isArray(s.stock) || !Array.isArray(s.notes)) return emptyState();
+    if (!s.settings) s.settings = { pixKey: "", signature: "" };
+    return s;
+  } catch (e) { return emptyState(); }
+}
+function save() {
+  try { localStorage.setItem(LS_KEY, JSON.stringify(state)); }
+  catch (e) { toast("Não foi possível salvar neste aparelho. Faça uma cópia de segurança nas configurações."); }
+}
+var ui = { tab: "notas", search: "", filter: "todas", sort: "vencimento", stockSearch: "", detailId: null };
+var toastTimer = null;
+function toast(msg) {
+  var root = document.getElementById("toast-root");
+  root.innerHTML = '<div class="toast" role="status">' + esc(msg) + "</div>";
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { root.innerHTML = ""; }, 4500);
+}
+
+/* ---------- ícones ---------- */
+function ic(path) { return '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + path + "</svg>"; }
+var I = {
+  receipt: ic('<path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M8 8h8M8 12h8M8 16h5"/>'),
+  box: ic('<path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/>'),
+  gear: ic('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/>'),
+  bell: ic('<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>'),
+  search: ic('<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>'),
+  plus: ic('<path d="M12 5v14M5 12h14"/>'),
+  minus: ic('<path d="M5 12h14"/>'),
+  x: ic('<path d="M18 6 6 18M6 6l12 12"/>'),
+  check: ic('<path d="M20 6 9 17l-5-5"/>'),
+  chevron: ic('<path d="m9 18 6-6-6-6"/>'),
+  back: ic('<path d="m15 18-6-6 6-6"/>'),
+  trash: ic('<path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2m3 0-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>'),
+  pencil: ic('<path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>'),
+  chat: ic('<path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5Z"/>'),
+  alert: ic('<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4M12 17h.01"/>'),
+  download: ic('<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5M12 15V3"/>'),
+  share: ic('<path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="m16 6-4-4-4 4M12 2v13"/>')
+};
+
+/* ---------- visões calculadas ---------- */
+function noteView(note) {
+  var insts = note.installments.slice().sort(function (a, b) { return a.number - b.number; });
+  var paid = insts.reduce(function (s, i) { return s + i.paidCents; }, 0);
+  var remaining = note.totalCents - paid;
+  var open = insts.filter(function (i) { return i.paidCents < i.amountCents; });
+  var overdue = open.filter(function (i) { return daysUntil(i.dueDate) < 0; }).length;
+  var soon = open.filter(function (i) { var d = daysUntil(i.dueDate); return d >= 0 && d <= 7; }).length;
+  var status = remaining <= 0 ? "quitada" : overdue > 0 ? "vencida" : soon > 0 ? "breve" : "emdia";
+  return { note: note, insts: insts, paid: paid, remaining: remaining, next: open[0] || null, overdue: overdue, soon: soon, status: status,
+    settledCount: insts.filter(function (i) { return i.paidCents >= i.amountCents; }).length };
+}
+function allViews() { return state.notes.map(noteView); }
+function statusPill(v) {
+  if (v.status === "quitada") return '<span class="pill green">Quitada</span>';
+  if (v.status === "vencida") return '<span class="pill red">' + (v.overdue > 1 ? v.overdue + " vencidas" : "Vencida") + "</span>";
+  if (v.status === "breve") return '<span class="pill amber">' + esc(v.next ? dueLabel(v.next.dueDate) : "Vence em breve") + "</span>";
+  return '<span class="pill green">Em dia</span>';
+}
+function progressHtml(v) {
+  var pct = v.note.totalCents > 0 ? Math.min(100, Math.round(v.paid / v.note.totalCents * 100)) : 0;
+  return '<div class="progress" aria-label="' + pct + '% pago"><div class="track"><div class="fill" style="width:' + pct + '%"></div></div><span class="pct">' + pct + "%</span></div>";
+}
+function itemLabel(note) { return (note.itemQuantity > 1 ? note.itemQuantity + "× " : "") + note.item; }
+
+/* ---------- WhatsApp ---------- */
+function whatsappMessage(v, inst) {
+  var first = v.note.clientName.trim().split(/\s+/)[0] || v.note.clientName;
+  var rest = inst.amountCents - inst.paidCents;
+  var when = (daysUntil(inst.dueDate) < 0 ? "venceu em " : "vence em ") + fmtDate(inst.dueDate) + " (" + dueLabel(inst.dueDate) + ")";
+  var lines = [
+    "Olá, " + first + ", tudo bem? 😊", "",
+    "Passando para lembrar, com carinho, que a parcela " + inst.number + "/" + v.note.installmentsCount + " de " + itemLabel(v.note) + " " + when + ", no valor de " + brl(rest) + ".", "",
+    "Se você já tiver feito o pagamento, por favor desconsidere esta mensagem. 🙏"
+  ];
+  if (state.settings.pixKey.trim()) lines.push("", "Para facilitar, você pode pagar via Pix:", "Chave Pix: " + state.settings.pixKey.trim());
+  lines.push("", "Qualquer dúvida, é só me chamar por aqui. Muito obrigado(a) pela confiança! 💚");
+  if (state.settings.signature.trim()) lines.push("", "— " + state.settings.signature.trim());
+  return lines.join("\n");
+}
+function remindWhatsApp(noteId, instId) {
+  var note = state.notes.find(function (n) { return n.id === noteId; });
+  if (!note) return;
+  var v = noteView(note);
+  var inst = v.insts.find(function (i) { return i.id === instId; });
+  if (!inst) return;
+  var phone = phoneDigits(note.clientContact);
+  if (!phone) { toast("Cadastre o WhatsApp de " + note.clientName + " na nota (botão de editar) para enviar o lembrete."); return; }
+  if (!state.settings.pixKey.trim()) { openSettings(); toast("Salve sua chave Pix para ela entrar na mensagem de lembrete."); return; }
+  window.open("https://wa.me/" + phone + "?text=" + encodeURIComponent(whatsappMessage(v, inst)), "_blank", "noopener,noreferrer");
+}
+
+/* ---------- baixar o app / cópia de segurança ----------
+   Não usa clique programático em link de download: no iPhone e nos
+   navegadores internos (WhatsApp, Muse) isso é ignorado em silêncio.
+   No iPhone abre a tela de compartilhar do sistema ("Salvar em Arquivos");
+   nos outros casos mostra um link de verdade para a pessoa tocar.
+   Nada aqui afirma que baixou antes de a pessoa salvar. */
+var lastDownloadUrl = null;
+function isAppleTouch() {
+  return /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+}
+function showDownloadSheet(url, filename, isApp) {
+  openSheet(isApp ? "Salvar o app no aparelho" : "Salvar a cópia de segurança",
+    '<p class="muted">O arquivo está pronto, mas ainda <strong>não foi salvo</strong>. Toque no botão abaixo para baixar:</p>' +
+    '<div class="filebox">' + esc(filename) + "</div>" +
+    '<div class="actions" style="flex-direction:column;align-items:stretch">' +
+    '<a class="btn block" href="' + url + '" download="' + esc(filename) + '">' + I.download + " Baixar " + esc(filename) + "</a>" +
+    '<a class="btn secondary block" href="' + url + '" target="_blank" rel="noopener">' + I.share + " Abrir o arquivo em outra aba</a></div>" +
+    '<ol class="steps">' +
+    (isApp
+      ? "<li>No iPhone, se abrir a tela de compartilhar, escolha <strong>Salvar em Arquivos</strong>.</li>" +
+        "<li>Depois abra o arquivo salvo no <strong>Safari</strong>, toque em Compartilhar e em <strong>“Adicionar à Tela de Início”</strong>.</li>"
+      : "<li>No iPhone, se abrir a tela de compartilhar, escolha <strong>Salvar em Arquivos</strong>.</li>" +
+        "<li>Guarde o arquivo para restaurar os dados depois, se precisar.</li>") +
+    "<li>Se nada acontecer ao tocar em baixar, use <strong>Abrir o arquivo em outra aba</strong> e salve pela opção Compartilhar do navegador.</li>" +
+    "</ol>");
+}
+function saveFile(content, filename, type, isApp) {
+  var blob = new Blob([content], { type: type });
+  var file = null;
+  try { file = new File([blob], filename, { type: type }); } catch (e) { file = null; }
+  if (isAppleTouch() && file && navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+    navigator.share({ files: [file], title: filename }).then(function () {
+      toast(isApp
+        ? "Confira em Arquivos: abra o arquivo no Safari e adicione à Tela de Início."
+        : "Confira o arquivo salvo em Arquivos.");
+    }).catch(function (err) {
+      if (err && err.name === "AbortError") { toast("Download cancelado — o arquivo não foi salvo."); return; }
+      if (lastDownloadUrl) URL.revokeObjectURL(lastDownloadUrl);
+      lastDownloadUrl = URL.createObjectURL(blob);
+      showDownloadSheet(lastDownloadUrl, filename, isApp);
+    });
+    return;
+  }
+  if (lastDownloadUrl) URL.revokeObjectURL(lastDownloadUrl);
+  lastDownloadUrl = URL.createObjectURL(blob);
+  showDownloadSheet(lastDownloadUrl, filename, isApp);
+}
+function downloadApp() {
+  var clone = document.documentElement.cloneNode(true);
+  /* O arquivo baixado leva o conteúdo estático de reserva (não uma tela
+     vazia): na pré-visualização sem JavaScript ele mostra as instruções
+     de abrir no Safari, em vez de só o fundo verde. */
+  var app = clone.querySelector("#app"); if (app) app.innerHTML = STATIC_FALLBACK;
+  ["#sheet-root", "#toast-root"].forEach(function (sel) { var el = clone.querySelector(sel); if (el) el.innerHTML = ""; });
+  var fab = clone.querySelector("#fab");
+  if (fab) { fab.removeAttribute("style"); fab.innerHTML = I.plus + " Nova nota"; }
+  var tn = clone.querySelector("#tab-notas"), te = clone.querySelector("#tab-estoque"), gb = clone.querySelector("#gear-btn");
+  if (tn) { tn.setAttribute("aria-selected", "true"); tn.innerHTML = I.receipt + " Notas"; }
+  if (te) { te.setAttribute("aria-selected", "false"); te.innerHTML = I.box + " Estoque"; }
+  if (gb) gb.innerHTML = I.gear;
+  var html = "<!doctype html>\n" + clone.outerHTML;
+  saveFile(html, "nota-promissoria-digital.html", "text/html;charset=utf-8", true);
+}
+function exportBackup() {
+  saveFile(JSON.stringify({ app: "nota-promissoria-digital", exportedAt: new Date().toISOString(), data: state }, null, 2),
+    "nota-promissoria-copia-" + todayIso() + ".json", "application/json", false);
+}
+function importBackup(file) {
+  var reader = new FileReader();
+  reader.onload = function () {
+    try {
+      var parsed = JSON.parse(String(reader.result));
+      var data = parsed && parsed.data ? parsed.data : parsed;
+      if (!data || !Array.isArray(data.stock) || !Array.isArray(data.notes)) throw new Error("formato");
+      confirmSheet("Restaurar cópia de segurança?",
+        "Isso substitui o estoque, as notas e as configurações atuais pelos dados do arquivo (" + data.stock.length + " itens de estoque e " + data.notes.length + " notas).",
+        function () {
+          state = data;
+          if (!state.settings) state.settings = { pixKey: "", signature: "" };
+          ui.detailId = null; save(); closeSheet(); render();
+          toast("Cópia restaurada com sucesso.");
+        });
+    } catch (e) { toast("Esse arquivo não é uma cópia válida da Nota Promissória."); }
+  };
+  reader.readAsText(file);
+}
+/* HTML estático inicial de #app (instruções para a pré-visualização sem
+   JavaScript), guardado antes da primeira renderização para ir junto no
+   arquivo baixado. */
+var STATIC_FALLBACK = document.getElementById("app").innerHTML;
+
+/* ---------- render: notas ---------- */
+function renderNotas() {
+  var views = allViews();
+  var receivable = 0, overdueAmt = 0, soonAmt = 0, received = 0;
+  views.forEach(function (v) {
+    receivable += Math.max(0, v.remaining); received += v.paid;
+    v.insts.forEach(function (i) {
+      var rest = i.amountCents - i.paidCents; if (rest <= 0) return;
+      var d = daysUntil(i.dueDate);
+      if (d < 0) overdueAmt += rest; else if (d <= 7) soonAmt += rest;
+    });
+  });
+  var openCount = views.filter(function (v) { return v.status !== "quitada"; }).length;
+  var reminders = [];
+  views.forEach(function (v) { v.insts.forEach(function (inst) {
+    if (inst.paidCents >= inst.amountCents) return;
+    var d = daysUntil(inst.dueDate);
+    if (d <= 7) reminders.push({ v: v, inst: inst, days: d });
+  }); });
+  reminders.sort(function (a, b) { return a.days - b.days; });
+
+  var html = "";
+  html += '<section class="card glass rise" aria-label="Resumo a receber">' +
+    '<p class="eyebrow">Total a receber</p><p class="big">' + brl(receivable) + "</p>" +
+    '<p class="sub">' + openCount + (openCount === 1 ? " nota em aberto" : " notas em aberto") + " · já recebido " + brl(received) + "</p>" +
+    '<div class="stats">' +
+    '<div class="stat"><div class="v" style="color:var(--red)">' + brl(overdueAmt) + '</div><div class="l">Vencido</div></div>' +
+    '<div class="stat"><div class="v" style="color:var(--amber)">' + brl(soonAmt) + '</div><div class="l">Vence em 7 dias</div></div>' +
+    '<div class="stat"><div class="v" style="color:var(--mint)">' + brl(received) + '</div><div class="l">Já recebido</div></div>' +
+    "</div></section>";
+
+  if (reminders.length) {
+    html += '<section class="card glass rise" aria-label="Lembretes de vencimento">' +
+      '<div class="row"><span style="color:var(--amber)">' + I.bell + '</span><h2 class="title grow">Lembretes de vencimento</h2>' +
+      '<span class="pill amber">' + reminders.length + "</span></div>" +
+      '<p class="sub">Parcelas vencidas ou vencendo nos próximos 7 dias.</p>';
+    reminders.slice(0, 8).forEach(function (r) {
+      html += '<div class="reminder"><div class="grow"><strong>' + esc(r.v.note.clientName) + "</strong> · parcela " + r.inst.number + "/" + r.v.note.installmentsCount +
+        '<div class="muted">' + esc(itemLabel(r.v.note)) + " · " + esc(fmtDate(r.inst.dueDate)) + " (" + esc(dueLabel(r.inst.dueDate)) + ") · <strong>" + brl(r.inst.amountCents - r.inst.paidCents) + "</strong></div></div>" +
+        '<button type="button" class="btn whats small" data-action="whats" data-note="' + r.v.note.id + '" data-inst="' + r.inst.id + '" aria-label="Lembrar ' + esc(r.v.note.clientName) + ' no WhatsApp">' + I.chat + " WhatsApp</button></div>";
+    });
+    if (typeof Notification !== "undefined" && Notification.permission === "default") {
+      html += '<div class="actions"><button type="button" class="btn secondary small" data-action="notify">' + I.bell + " Ativar notificações do navegador</button></div>";
+    }
+    html += "</section>";
+  }
+
+  html += '<div class="searchbar glass">' + I.search +
+    '<input type="search" id="search" aria-label="Buscar por cliente, item ou telefone" placeholder="Buscar cliente, item ou telefone…" value="' + esc(ui.search) + '">' +
+    (ui.search ? '<button type="button" class="iconbtn" data-action="clear-search" aria-label="Limpar busca">' + I.x + "</button>" : "") + "</div>";
+
+  var filters = [["todas", "Todas"], ["abertas", "Em aberto"], ["vencidas", "Vencidas"], ["breve", "Vence em breve"], ["quitadas", "Quitadas"]];
+  html += '<div class="chips" role="group" aria-label="Filtrar notas">' + filters.map(function (f) {
+    return '<button type="button" class="chip" aria-pressed="' + (ui.filter === f[0]) + '" data-action="filter" data-filter="' + f[0] + '">' + f[1] + "</button>";
+  }).join("") +
+    '<select class="sort" id="sort" aria-label="Ordenar notas">' +
+    [["vencimento", "Próximo vencimento"], ["saldo", "Maior saldo"], ["nome", "Nome do cliente"], ["recentes", "Mais recentes"]].map(function (o) {
+      return '<option value="' + o[0] + '"' + (ui.sort === o[0] ? " selected" : "") + ">" + o[1] + "</option>";
+    }).join("") + "</select></div>";
+
+  var q = normalize(ui.search.trim());
+  var visible = views.filter(function (v) {
+    if (ui.filter === "abertas" && v.status === "quitada") return false;
+    if (ui.filter === "vencidas" && v.status !== "vencida") return false;
+    if (ui.filter === "breve" && v.status !== "breve" && v.status !== "vencida") return false;
+    if (ui.filter === "quitadas" && v.status !== "quitada") return false;
+    if (!q) return true;
+    return normalize(v.note.clientName + " " + v.note.item + " " + v.note.clientContact).indexOf(q) >= 0;
+  });
+  visible.sort(function (a, b) {
+    if (ui.sort === "saldo") return b.remaining - a.remaining;
+    if (ui.sort === "nome") return a.note.clientName.localeCompare(b.note.clientName, "pt-BR");
+    if (ui.sort === "recentes") return String(b.note.createdAt).localeCompare(String(a.note.createdAt));
+    if (!a.next && !b.next) return 0;
+    if (!a.next) return 1;
+    if (!b.next) return -1;
+    return a.next.dueDate.localeCompare(b.next.dueDate);
+  });
+
+  if (state.notes.length === 0) {
+    html += '<section class="card glass empty rise"><span class="avatar">' + I.receipt + "</span>" +
+      '<h2 class="title">Nenhuma nota ainda</h2>' +
+      '<p class="muted" style="max-width:24rem;margin:.5rem auto 0">O primeiro passo é cadastrar o item na aba <strong>Estoque</strong>. Depois, ao vender, você seleciona o item na nota e a baixa do estoque é automática.</p>' +
+      '<div class="actions" style="justify-content:center"><button type="button" class="btn" data-action="tab" data-tab="estoque">' + I.box + " Cadastrar no estoque</button></div></section>";
+  } else if (visible.length === 0) {
+    html += '<section class="card glass empty"><h2 class="title">Nenhuma nota encontrada</h2><p class="muted">Nada combina com a busca ou o filtro escolhido.</p></section>';
+  }
+  visible.forEach(function (v, idx) {
+    html += '<button type="button" class="card glass note-card rise" style="animation-delay:' + Math.min(idx, 6) * 50 + 'ms" data-action="open-note" data-id="' + v.note.id + '" aria-label="Abrir nota de ' + esc(v.note.clientName) + '">' +
+      '<span class="row"><span class="avatar" aria-hidden="true">' + esc(initials(v.note.clientName)) + '</span>' +
+      '<span class="grow"><span class="title">' + esc(v.note.clientName) + '</span><br><span class="muted">' + esc(itemLabel(v.note)) + " · " + v.settledCount + "/" + v.note.installmentsCount + " parcelas pagas</span></span>" +
+      statusPill(v) + "</span>" + progressHtml(v) +
+      '<span class="row" style="margin-top:.7rem"><span class="grow muted">' +
+      (v.next ? "Próxima: parcela " + v.next.number + " · " + esc(fmtDate(v.next.dueDate)) + " (" + esc(dueLabel(v.next.dueDate)) + ")" : "Todas as parcelas pagas") +
+      '</span><strong>' + (v.remaining > 0 ? brl(v.remaining) + " a receber" : brl(v.note.totalCents)) + "</strong></span></button>";
+  });
+  return html;
+}
+
+/* ---------- render: estoque ---------- */
+function stockAlerts() { return state.stock.filter(function (i) { return i.quantity <= i.minQuantity; }).length; }
+function renderEstoque() {
+  var units = state.stock.reduce(function (s, i) { return s + i.quantity; }, 0);
+  var value = state.stock.reduce(function (s, i) { return s + i.quantity * i.priceCents; }, 0);
+  var alerts = stockAlerts();
+  var html = '<section class="card glass rise" aria-label="Resumo do estoque">' +
+    '<div class="row"><div class="grow"><p class="eyebrow">Valor em estoque</p><p class="big">' + brl(value) + "</p>" +
+    '<p class="sub">' + state.stock.length + (state.stock.length === 1 ? " item cadastrado" : " itens cadastrados") + " · " + units + (units === 1 ? " unidade" : " unidades") + " em mãos</p></div>" +
+    '<span class="avatar">' + I.box + "</span></div>";
+  if (alerts > 0) html += '<div class="alert amber" role="status" style="margin:1rem 0 0">' + alerts + (alerts === 1 ? " item está" : " itens estão") + " no estoque mínimo ou esgotado — vale repor antes de vender.</div>";
+  html += '<p class="sub" style="margin-top:1rem">Cadastre aqui o item e a quantidade. Ao criar uma nota, você seleciona o item nesta lista e a quantidade vendida sai do estoque automaticamente.</p></section>';
+
+  html += '<div class="searchbar glass">' + I.search +
+    '<input type="search" id="stock-search" aria-label="Buscar item no estoque" placeholder="Buscar item do estoque…" value="' + esc(ui.stockSearch) + '">' +
+    (ui.stockSearch ? '<button type="button" class="iconbtn" data-action="clear-stock-search" aria-label="Limpar busca do estoque">' + I.x + "</button>" : "") + "</div>";
+
+  var q = normalize(ui.stockSearch.trim());
+  var list = state.stock.filter(function (i) { return !q || normalize(i.name + " " + i.notes).indexOf(q) >= 0; })
+    .sort(function (a, b) {
+      var aa = a.quantity <= a.minQuantity ? 0 : 1, bb = b.quantity <= b.minQuantity ? 0 : 1;
+      return aa - bb || a.name.localeCompare(b.name, "pt-BR");
+    });
+
+  if (state.stock.length === 0) {
+    html += '<section class="card glass empty rise"><span class="avatar">' + I.box + "</span>" +
+      '<h2 class="title">Comece pelo estoque</h2>' +
+      '<p class="muted" style="max-width:24rem;margin:.5rem auto 0">Cadastre o primeiro item com a quantidade que você tem em mãos (e o preço, se quiser). Depois, na hora de vender, é só selecionar o item na nota — a baixa do estoque é automática.</p>' +
+      '<div class="actions" style="justify-content:center"><button type="button" class="btn" data-action="new-stock">' + I.plus + " Cadastrar primeiro item</button></div></section>";
+  } else if (list.length === 0) {
+    html += '<section class="card glass empty"><h2 class="title">Nenhum item encontrado</h2><p class="muted">Nada no estoque combina com “' + esc(ui.stockSearch) + "”.</p></section>";
+  }
+  list.forEach(function (item, idx) {
+    var out = item.quantity === 0, low = !out && item.quantity <= item.minQuantity;
+    html += '<article class="card glass rise" style="animation-delay:' + Math.min(idx, 6) * 50 + 'ms">' +
+      '<div class="row"><span class="avatar' + (out ? " red" : low ? " amber" : "") + '">' + I.box + '</span>' +
+      '<div class="grow"><h3 class="title">' + esc(item.name) + '</h3><p class="muted">' +
+      (item.priceCents > 0 ? brl(item.priceCents) + " cada · " + brl(item.priceCents * item.quantity) + " em estoque" : "Sem preço cadastrado") +
+      (item.notes ? " · " + esc(item.notes) : "") + "</p></div>" +
+      '<span class="pill ' + (out ? "red" : low ? "amber" : "green") + '">' + (out ? "Esgotado" : low ? "Estoque baixo" : "Em estoque") + "</span></div>" +
+      '<div class="row" style="margin-top:1rem;flex-wrap:wrap"><div class="qty" aria-label="Quantidade de ' + esc(item.name) + '">' +
+      '<button type="button" class="iconbtn" data-action="stock-minus" data-id="' + item.id + '" aria-label="Tirar uma unidade de ' + esc(item.name) + '"' + (out ? " disabled" : "") + ">" + I.minus + "</button>" +
+      '<span style="min-width:4rem;text-align:center"><strong style="font-size:1.4rem;line-height:1">' + item.quantity + '</strong><br><span class="muted" style="font-size:.75rem">' + (item.quantity === 1 ? "unidade" : "unidades") + "</span></span>" +
+      '<button type="button" class="iconbtn" data-action="stock-plus" data-id="' + item.id + '" aria-label="Adicionar uma unidade de ' + esc(item.name) + '">' + I.plus + "</button></div>" +
+      '<div class="actions" style="margin:0 0 0 auto">' +
+      '<button type="button" class="btn small" data-action="sell-stock" data-id="' + item.id + '"' + (out ? " disabled" : "") + ">Vender</button>" +
+      '<button type="button" class="iconbtn" data-action="edit-stock" data-id="' + item.id + '" aria-label="Editar ' + esc(item.name) + '">' + I.pencil + "</button>" +
+      '<button type="button" class="iconbtn" data-action="delete-stock" data-id="' + item.id + '" aria-label="Excluir ' + esc(item.name) + ' do estoque">' + I.trash + "</button>" +
+      "</div></div></article>";
+  });
+  return html;
+}
+
+/* ---------- render: detalhe da nota ---------- */
+function renderDetail(note) {
+  var v = noteView(note);
+  var html = '<button type="button" class="btn secondary small" data-action="back" style="margin-bottom:1rem">' + I.back + " Voltar às notas</button>";
+  html += '<section class="card glass rise" aria-label="Detalhes da nota">' +
+    '<div class="row"><span class="avatar" aria-hidden="true">' + esc(initials(note.clientName)) + '</span>' +
+    '<div class="grow"><h2 class="title" style="font-size:1.3rem">' + esc(note.clientName) + '</h2><p class="muted">' + esc(itemLabel(note)) +
+    (note.clientContact ? " · " + esc(note.clientContact) : "") + "</p></div>" + statusPill(v) + "</div>" +
+    progressHtml(v) +
+    '<div style="margin-top:.8rem">' +
+    '<div class="kv"><span class="k">Valor total</span><span class="v">' + brl(note.totalCents) + "</span></div>" +
+    '<div class="kv"><span class="k">Já pago</span><span class="v">' + brl(v.paid) + "</span></div>" +
+    '<div class="kv"><span class="k">Saldo a receber</span><span class="v">' + brl(Math.max(0, v.remaining)) + "</span></div>" +
+    '<div class="kv"><span class="k">Parcelas</span><span class="v">' + note.installmentsCount + "× · " + FREQ_LABEL[note.frequency] + " · " + v.settledCount + " pagas</span></div>" +
+    (note.notes ? '<div class="kv"><span class="k">Observações</span><span class="v">' + esc(note.notes) + "</span></div>" : "") +
+    "</div>" +
+    '<div class="actions">' +
+    '<button type="button" class="btn secondary small" data-action="edit-note" data-id="' + note.id + '">' + I.pencil + " Editar nota</button>" +
+    '<button type="button" class="btn secondary small" data-action="delete-note" data-id="' + note.id + '" style="color:var(--red)">' + I.trash + " Excluir nota</button>" +
+    "</div></section>";
+
+  html += '<section class="card glass rise" aria-label="Parcelas"><h2 class="title">Parcelas</h2>';
+  v.insts.forEach(function (inst) {
+    var rest = inst.amountCents - inst.paidCents;
+    var done = rest <= 0, late = !done && daysUntil(inst.dueDate) < 0;
+    html += '<div class="inst"><span class="inst-num' + (done ? " done" : late ? " late" : "") + '">' + (done ? "✓" : inst.number) + "</span>" +
+      '<div class="grow"><strong>Parcela ' + inst.number + "/" + note.installmentsCount + " · " + brl(inst.amountCents) + "</strong>" +
+      '<div class="muted">' + esc(fmtDate(inst.dueDate)) + " (" + esc(dueLabel(inst.dueDate)) + ")" +
+      (done ? " · quitada" : inst.paidCents > 0 ? " · já pago " + brl(inst.paidCents) + " · restam " + brl(rest) : "") + "</div></div>" +
+      (done ? '<span class="pill green">Paga</span>' :
+        '<button type="button" class="btn whats small" data-action="whats" data-note="' + note.id + '" data-inst="' + inst.id + '" aria-label="Lembrar no WhatsApp a parcela ' + inst.number + '">' + I.chat + " Lembrar</button>" +
+        '<button type="button" class="btn small" data-action="pay" data-note="' + note.id + '" data-inst="' + inst.id + '">' + I.check + " Receber</button>") +
+      "</div>";
+  });
+  html += "</section>";
+
+  var pays = note.payments.slice().sort(function (a, b) { return b.paidAt.localeCompare(a.paidAt) || String(b.id).localeCompare(String(a.id)); });
+  html += '<section class="card glass rise" aria-label="Histórico de quitações"><h2 class="title">Histórico de quitações</h2>';
+  if (pays.length === 0) html += '<p class="muted" style="margin-top:.5rem">Nenhum recebimento registrado ainda. Toque em “Receber” numa parcela para registrar uma quitação total ou parcial.</p>';
+  pays.forEach(function (p) {
+    html += '<div class="inst"><span class="inst-num done">✓</span><div class="grow"><strong>' + brl(p.amountCents) + "</strong> · parcela " + p.installmentNumber +
+      '<div class="muted">' + esc(fmtDate(p.paidAt)) + " · " + esc(p.method) + (p.note ? " · " + esc(p.note) : "") + "</div></div>" +
+      '<button type="button" class="iconbtn" data-action="delete-payment" data-note="' + note.id + '" data-id="' + p.id + '" aria-label="Remover este pagamento do histórico">' + I.trash + "</button></div>";
+  });
+  html += "</section>";
+  return html;
+}
+
+function render() {
+  document.getElementById("tab-notas").innerHTML = I.receipt + " Notas";
+  var alerts = stockAlerts();
+  document.getElementById("tab-estoque").innerHTML = I.box + " Estoque" + (alerts ? ' <span class="badge" aria-label="' + alerts + ' itens em alerta">' + alerts + "</span>" : "");
+  document.getElementById("gear-btn").innerHTML = I.gear;
+  document.getElementById("tab-notas").setAttribute("aria-selected", ui.tab === "notas" && !ui.detailId ? "true" : "false");
+  document.getElementById("tab-estoque").setAttribute("aria-selected", ui.tab === "estoque" && !ui.detailId ? "true" : "false");
+  var fab = document.getElementById("fab");
+  if (ui.detailId) { fab.style.display = "none"; }
+  else {
+    fab.style.display = "";
+    fab.innerHTML = I.plus + (ui.tab === "estoque" ? " Novo item" : " Nova nota");
+  }
+  var app = document.getElementById("app");
+  var detail = ui.detailId ? state.notes.find(function (n) { return n.id === ui.detailId; }) : null;
+  if (ui.detailId && !detail) ui.detailId = null;
+  app.innerHTML = detail ? renderDetail(detail) : ui.tab === "estoque" ? renderEstoque() : renderNotas();
+  bindInputs();
+}
+function bindInputs() {
+  var s = document.getElementById("search");
+  if (s) s.addEventListener("input", function () {
+    ui.search = s.value; var pos = s.selectionStart; render();
+    var n = document.getElementById("search"); if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch (e) {} }
+  });
+  var ss = document.getElementById("stock-search");
+  if (ss) ss.addEventListener("input", function () {
+    ui.stockSearch = ss.value; var pos = ss.selectionStart; render();
+    var n = document.getElementById("stock-search"); if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch (e) {} }
+  });
+  var sort = document.getElementById("sort");
+  if (sort) sort.addEventListener("change", function () { ui.sort = sort.value; render(); });
+}
+
+/* ---------- folhas (modais) ---------- */
+function openSheet(title, bodyHtml) {
+  document.getElementById("sheet-root").innerHTML =
+    '<div class="sheet-wrap" role="dialog" aria-modal="true" aria-label="' + esc(title) + '">' +
+    '<button type="button" class="sheet-bg" data-action="close-sheet" aria-label="Fechar"></button>' +
+    '<div class="sheet glass"><div class="row" style="margin-bottom:1rem"><h2 class="title grow" style="font-size:1.25rem">' + esc(title) + "</h2>" +
+    '<button type="button" class="iconbtn" data-action="close-sheet" aria-label="Fechar janela">' + I.x + "</button></div>" + bodyHtml + "</div></div>";
+}
+function closeSheet() { document.getElementById("sheet-root").innerHTML = ""; }
+function confirmSheet(title, body, onConfirm) {
+  openSheet(title, '<p class="muted" style="font-size:1rem">' + esc(body) + "</p>" +
+    '<div class="actions"><button type="button" class="btn secondary grow" data-action="close-sheet">Cancelar</button>' +
+    '<button type="button" class="btn grow" id="confirm-yes" style="background:var(--red);color:#fff">Confirmar</button></div>');
+  document.getElementById("confirm-yes").addEventListener("click", onConfirm);
+}
+function moneyField(id, label, cents) {
+  return '<div class="field"><label for="' + id + '">' + label + '</label>' +
+    '<input class="input" id="' + id + '" data-money="1" inputmode="numeric" autocomplete="off" aria-label="' + esc(label.replace(" *", "")) + '" placeholder="R$ 0,00" value="' + (cents ? esc(brl(cents)) : "") + '"></div>';
+}
+function moneyValue(id) {
+  var el = document.getElementById(id);
+  var digits = el.value.replace(/\D/g, "").slice(0, 12);
+  return digits ? Number(digits) : 0;
+}
+function bindMoneyInputs(root) {
+  root.querySelectorAll("[data-money]").forEach(function (el) {
+    el.addEventListener("input", function () {
+      var digits = el.value.replace(/\D/g, "").slice(0, 12);
+      el.value = digits ? brl(Number(digits)) : "";
+      el.dispatchEvent(new Event("moneychange", { bubbles: true }));
+    });
+  });
+}
+
+/* ---------- formulário de estoque ---------- */
+function openStockForm(item) {
+  var v = item || { name: "", quantity: 1, priceCents: 0, minQuantity: 1, notes: "" };
+  openSheet(item ? "Editar item do estoque" : "Cadastrar item no estoque",
+    '<form id="stock-form">' +
+    '<div class="field"><label for="sf-name">Nome do item *</label><input class="input" id="sf-name" placeholder="Ex.: Geladeira frost free" value="' + esc(v.name) + '"></div>' +
+    '<div class="grid2"><div class="field"><label for="sf-qty">Quantidade em estoque</label><input class="input" id="sf-qty" inputmode="numeric" value="' + v.quantity + '"></div>' +
+    '<div class="field"><label for="sf-min">Alertar quando restarem</label><input class="input" id="sf-min" inputmode="numeric" value="' + v.minQuantity + '"></div></div>' +
+    moneyField("sf-price", "Preço de venda (opcional)", v.priceCents) +
+    '<p class="muted" style="margin:-.5rem 0 1rem">Com o preço cadastrado, o valor total da nota é preenchido sozinho ao selecionar o item (dá para ajustar na venda).</p>' +
+    '<div class="field"><label for="sf-notes">Observações (opcional)</label><textarea class="input" id="sf-notes" placeholder="Ex.: cor, modelo, fornecedor…">' + esc(v.notes) + "</textarea></div>" +
+    '<div id="sf-error"></div>' +
+    '<button type="submit" class="btn block">' + (item ? "Salvar alterações" : "Cadastrar no estoque") + "</button></form>");
+  bindMoneyInputs(document.getElementById("sheet-root"));
+  document.getElementById("stock-form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var name = document.getElementById("sf-name").value.trim();
+    if (!name) { document.getElementById("sf-error").innerHTML = '<div class="alert red" role="alert">Informe o nome do item.</div>'; return; }
+    var data = {
+      name: name,
+      quantity: Math.max(0, Math.min(1000000, Number(document.getElementById("sf-qty").value.replace(/\D/g, "")) || 0)),
+      minQuantity: Math.max(0, Math.min(100000, Number(document.getElementById("sf-min").value.replace(/\D/g, "")) || 0)),
+      priceCents: moneyValue("sf-price"),
+      notes: document.getElementById("sf-notes").value.trim()
+    };
+    if (item) { Object.assign(item, data); toast("Item do estoque atualizado."); }
+    else { data.id = uid(); state.stock.push(data); toast("Item cadastrado no estoque. Agora ele já aparece na nova nota."); }
+    save(); closeSheet(); render();
+  });
+}
+
+/* ---------- formulário de nota ---------- */
+function buildInstallments(totalCents, count, firstDue, freq, alreadyPaid) {
+  var base = Math.floor(totalCents / count), rem = totalCents - base * count;
+  var paidLeft = alreadyPaid || 0, list = [];
+  for (var i = 0; i < count; i++) {
+    var amount = base + (i < rem ? 1 : 0);
+    var paid = Math.min(amount, paidLeft); paidLeft -= paid;
+    list.push({ id: uid(), number: i + 1, amountCents: amount, paidCents: paid, dueDate: addPeriod(firstDue, freq, i) });
+  }
+  return list;
+}
+function openNoteForm(note, preselectStockId) {
+  var editing = !!note;
+  var v = note || { clientName: "", clientContact: "", item: "", stockItemId: preselectStockId || null, itemQuantity: 1,
+    totalCents: 0, installmentsCount: 1, frequency: "monthly", firstDueDate: addPeriod(todayIso(), "monthly", 1), notes: "" };
+  if (!editing && v.stockItemId) {
+    var pre = state.stock.find(function (s) { return s.id === v.stockItemId; });
+    if (pre && pre.priceCents > 0) v.totalCents = pre.priceCents * v.itemQuantity;
+  }
+  var available = function (s) { return s.quantity + (editing && note.stockItemId === s.id ? note.itemQuantity : 0); };
+  var itemField;
+  if (state.stock.length === 0) {
+    itemField = '<div class="field"><span class="lab">Item vendido (do estoque) *</span><div class="alert amber" style="margin:0">' +
+      "Seu estoque está vazio. O primeiro passo é cadastrar o item com a quantidade — depois ele aparece aqui para selecionar e a baixa é automática na venda." +
+      '<div class="actions"><button type="button" class="btn small" data-action="go-stock">' + I.box + " Cadastrar no estoque</button></div></div></div>";
+  } else {
+    itemField = '<div class="field"><label for="nf-item">Item vendido (do estoque) *</label>' +
+      '<select class="input" id="nf-item" aria-label="Item vendido, selecionar do estoque">' +
+      '<option value="">Selecione o item do estoque…</option>' +
+      state.stock.map(function (s) {
+        var av = available(s);
+        return '<option value="' + s.id + '"' + (v.stockItemId === s.id ? " selected" : "") + (av <= 0 ? " disabled" : "") + ">" +
+          esc(s.name) + " — " + av + " em estoque" + (s.priceCents > 0 ? " · " + brl(s.priceCents) : "") + (av <= 0 ? " (esgotado)" : "") + "</option>";
+      }).join("") + "</select>" +
+      '<div class="row" style="margin-top:.75rem"><label for="nf-qty" style="font-weight:800;color:var(--dim);font-size:.9rem">Quantidade vendida</label>' +
+      '<span class="qty"><button type="button" class="iconbtn" id="nf-qty-minus" aria-label="Diminuir quantidade vendida">' + I.minus + "</button>" +
+      '<input id="nf-qty" aria-label="Quantidade vendida" inputmode="numeric" value="' + v.itemQuantity + '">' +
+      '<button type="button" class="iconbtn" id="nf-qty-plus" aria-label="Aumentar quantidade vendida">' + I.plus + "</button></span></div>" +
+      '<p class="muted" id="nf-stock-hint" role="status" style="margin-top:.5rem"></p></div>';
+  }
+  openSheet(editing ? "Editar nota" : "Nova nota promissória",
+    '<form id="note-form">' +
+    '<div class="field"><label for="nf-client">Nome do cliente *</label><input class="input" id="nf-client" placeholder="Ex.: Maria Silva" value="' + esc(v.clientName) + '"></div>' +
+    '<div class="field"><label for="nf-contact">WhatsApp / telefone (opcional)</label><input class="input" id="nf-contact" inputmode="tel" placeholder="Ex.: (11) 98765-4321" value="' + esc(v.clientContact) + '"></div>' +
+    itemField +
+    '<div class="grid2"><div>' + moneyField("nf-total", "Valor total *", v.totalCents) + "</div>" +
+    '<div class="field"><label for="nf-count">Nº de parcelas</label><input class="input" id="nf-count" inputmode="numeric" value="' + v.installmentsCount + '"></div></div>' +
+    '<div class="field"><span class="lab">Frequência das parcelas</span><div class="seg" role="group" aria-label="Frequência das parcelas" id="nf-freq">' +
+    Object.keys(FREQ_LABEL).map(function (f) {
+      return '<button type="button" data-freq="' + f + '" aria-pressed="' + (v.frequency === f) + '">' + FREQ_LABEL[f] + "</button>";
+    }).join("") + "</div></div>" +
+    '<div class="field"><label for="nf-first">Primeiro vencimento *</label><input class="input" id="nf-first" type="date" value="' + esc(v.firstDueDate) + '"></div>' +
+    '<div class="field"><label for="nf-notes">Observações (opcional)</label><textarea class="input" id="nf-notes" placeholder="Ex.: entrada combinada, garantia, endereço…">' + esc(v.notes) + "</textarea></div>" +
+    '<div id="nf-summary"></div><div id="nf-error"></div>' +
+    '<button type="submit" class="btn block">' + (editing ? "Salvar alterações" : "Criar nota e debitar do estoque") + "</button></form>");
+
+  var freq = v.frequency;
+  var root = document.getElementById("sheet-root");
+  bindMoneyInputs(root);
+  function selectedStock() {
+    var sel = document.getElementById("nf-item");
+    if (!sel || !sel.value) return null;
+    return state.stock.find(function (s) { return s.id === sel.value; }) || null;
+  }
+  function qty() { var el = document.getElementById("nf-qty"); return el ? Math.max(1, Math.min(100000, Number(el.value.replace(/\D/g, "")) || 1)) : 1; }
+  function refresh() {
+    var total = moneyValue("nf-total");
+    var count = Math.max(1, Math.min(60, Number(document.getElementById("nf-count").value) || 1));
+    var first = document.getElementById("nf-first").value;
+    var hint = document.getElementById("nf-stock-hint");
+    var s = selectedStock();
+    if (hint) {
+      if (s && qty() > available(s)) hint.innerHTML = '<span style="color:var(--red);font-weight:800">Só há ' + available(s) + " em estoque — reduza a quantidade ou dê entrada na aba Estoque.</span>";
+      else if (s) hint.textContent = "Ao salvar, " + qty() + (qty() === 1 ? " unidade sai" : " unidades saem") + " do estoque automaticamente (restarão " + (available(s) - qty()) + ").";
+      else hint.textContent = "";
+    }
+    var sum = document.getElementById("nf-summary");
+    if (total > 0) {
+      var per = Math.floor(total / count);
+      sum.innerHTML = '<div class="alert green" role="status">' + count + "× de " + brl(per) +
+        (total % count ? " (primeiras com centavos de ajuste)" : "") +
+        (first ? " · última parcela em " + esc(fmtDate(addPeriod(first, freq, count - 1))) : "") + "</div>";
+    } else sum.innerHTML = "";
+  }
+  function applyPrice() {
+    var s = selectedStock();
+    if (s && s.priceCents > 0) document.getElementById("nf-total").value = brl(s.priceCents * qty());
+    refresh();
+  }
+  var selEl = document.getElementById("nf-item");
+  if (selEl) selEl.addEventListener("change", applyPrice);
+  var qtyEl = document.getElementById("nf-qty");
+  if (qtyEl) {
+    qtyEl.addEventListener("input", applyPrice);
+    document.getElementById("nf-qty-minus").addEventListener("click", function () { qtyEl.value = Math.max(1, qty() - 1); applyPrice(); });
+    document.getElementById("nf-qty-plus").addEventListener("click", function () { qtyEl.value = qty() + 1; applyPrice(); });
+  }
+  root.querySelectorAll("#nf-freq button").forEach(function (b) {
+    b.addEventListener("click", function () {
+      freq = b.getAttribute("data-freq");
+      root.querySelectorAll("#nf-freq button").forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+      refresh();
+    });
+  });
+  ["nf-total", "nf-count", "nf-first"].forEach(function (id) {
+    var el = document.getElementById(id);
+    el.addEventListener("input", refresh); el.addEventListener("change", refresh);
+  });
+  refresh();
+
+  document.getElementById("note-form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var err = function (m) { document.getElementById("nf-error").innerHTML = '<div class="alert red" role="alert">' + esc(m) + "</div>"; };
+    var client = document.getElementById("nf-client").value.trim();
+    var s = selectedStock();
+    var total = moneyValue("nf-total");
+    var count = Math.max(1, Math.min(60, Number(document.getElementById("nf-count").value) || 1));
+    var first = document.getElementById("nf-first").value;
+    if (!client) return err("Informe o nome do cliente.");
+    if (!s) return err(state.stock.length === 0 ? "Cadastre o item na aba Estoque primeiro; depois ele aparece aqui para selecionar." : "Selecione o item vendido na lista do estoque.");
+    if (qty() > available(s)) return err('Estoque insuficiente: há ' + available(s) + (available(s) === 1 ? " unidade" : " unidades") + ' de "' + s.name + '".');
+    if (total <= 0) return err("Informe o valor total da venda.");
+    if (!first) return err("Escolha a data do primeiro vencimento.");
+    var data = {
+      clientName: client,
+      clientContact: document.getElementById("nf-contact").value.trim(),
+      item: s.name, stockItemId: s.id, itemQuantity: qty(),
+      totalCents: total, installmentsCount: count, frequency: freq, firstDueDate: first,
+      notes: document.getElementById("nf-notes").value.trim()
+    };
+    if (editing) {
+      var oldItem = state.stock.find(function (x) { return x.id === note.stockItemId; });
+      if (oldItem) oldItem.quantity += note.itemQuantity;
+      s.quantity -= qty();
+      var paidSoFar = note.installments.reduce(function (sum, i) { return sum + i.paidCents; }, 0);
+      var structureChanged = note.totalCents !== total || note.installmentsCount !== count || note.firstDueDate !== first || note.frequency !== freq;
+      Object.assign(note, data);
+      if (structureChanged) {
+        note.installments = buildInstallments(total, count, first, freq, Math.min(paidSoFar, total));
+        note.payments.forEach(function (p) {
+          var inst = note.installments[p.installmentNumber - 1] || note.installments[note.installments.length - 1];
+          if (inst) { p.installmentId = inst.id; p.installmentNumber = inst.number; }
+        });
+      }
+      toast("Nota atualizada e estoque ajustado.");
+    } else {
+      s.quantity -= qty();
+      data.id = uid(); data.createdAt = new Date().toISOString();
+      data.installments = buildInstallments(total, count, first, freq, 0);
+      data.payments = [];
+      state.notes.unshift(data);
+      ui.tab = "notas"; ui.detailId = null;
+      toast("Nota criada, parcelas geradas e estoque debitado automaticamente.");
+    }
+    save(); closeSheet(); render();
+  });
+}
+
+/* ---------- formulário de recebimento ---------- */
+function openPaymentForm(note, inst) {
+  var v = noteView(note);
+  var remaining = inst.amountCents - inst.paidCents;
+  openSheet("Registrar recebimento",
+    '<form id="pay-form"><div class="alert green" style="color:var(--text)"><strong>' + esc(note.clientName) + " · parcela " + inst.number + "/" + note.installmentsCount + "</strong><br>" +
+    esc(itemLabel(note)) + " · vencimento " + esc(fmtDate(inst.dueDate)) + " (" + esc(dueLabel(inst.dueDate)) + ")<br>" +
+    "Valor " + brl(inst.amountCents) + (inst.paidCents > 0 ? " · já pago " + brl(inst.paidCents) + " · restam " + brl(remaining) : "") + "</div>" +
+    moneyField("pf-amount", "Valor recebido *", remaining) +
+    '<div class="actions" style="margin:-.4rem 0 1rem"><button type="button" class="chip" id="pf-full">Quitar parcela</button>' +
+    '<button type="button" class="chip" id="pf-half">Metade</button></div>' +
+    '<p class="muted" id="pf-hint" role="status" style="margin-bottom:1rem"></p>' +
+    '<div class="grid2"><div class="field"><label for="pf-date">Data do recebimento</label><input class="input" id="pf-date" type="date" value="' + todayIso() + '"></div>' +
+    '<div class="field"><label for="pf-method">Forma de pagamento</label><select class="input" id="pf-method">' +
+    METHODS.map(function (m) { return '<option value="' + m + '">' + m + "</option>"; }).join("") + "</select></div></div>" +
+    '<div class="field"><label for="pf-note">Observação (opcional)</label><input class="input" id="pf-note" placeholder="Ex.: pagou na loja, comprovante no WhatsApp…"></div>' +
+    '<div id="pf-error"></div>' +
+    '<button type="submit" class="btn block">' + I.check + " Registrar recebimento</button></form>");
+  bindMoneyInputs(document.getElementById("sheet-root"));
+  var amountEl = document.getElementById("pf-amount");
+  function hint() {
+    var a = moneyValue("pf-amount");
+    document.getElementById("pf-hint").textContent =
+      a > 0 && a < remaining ? "Quitação parcial: restarão " + brl(remaining - a) + " nesta parcela." : "";
+  }
+  amountEl.addEventListener("input", hint); hint();
+  document.getElementById("pf-full").addEventListener("click", function () { amountEl.value = brl(remaining); hint(); });
+  document.getElementById("pf-half").addEventListener("click", function () { amountEl.value = brl(Math.ceil(remaining / 2)); hint(); });
+  document.getElementById("pay-form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var amount = moneyValue("pf-amount");
+    var paidAt = document.getElementById("pf-date").value;
+    var err = function (m) { document.getElementById("pf-error").innerHTML = '<div class="alert red" role="alert">' + esc(m) + "</div>"; };
+    if (amount <= 0) return err("Informe o valor recebido.");
+    if (amount > remaining) return err("O valor supera o saldo da parcela (" + brl(remaining) + ").");
+    if (!paidAt) return err("Escolha a data do recebimento.");
+    inst.paidCents += amount;
+    note.payments.push({ id: uid(), installmentId: inst.id, installmentNumber: inst.number, amountCents: amount,
+      paidAt: paidAt, method: document.getElementById("pf-method").value, note: document.getElementById("pf-note").value.trim() });
+    save(); closeSheet(); render();
+    var rest = inst.amountCents - inst.paidCents;
+    toast(rest > 0 ? "Recebimento parcial registrado. Restam " + brl(rest) + " na parcela." : "Parcela quitada. 🎉");
+  });
+}
+
+/* ---------- configurações ---------- */
+function openSettings() {
+  openSheet("Configurações",
+    '<form id="settings-form">' +
+    '<p class="muted" style="margin-bottom:1rem">A chave Pix e a assinatura entram automaticamente na mensagem educada de lembrete enviada pelo WhatsApp, junto com o valor da parcela.</p>' +
+    '<div class="field"><label for="cfg-pix">Sua chave Pix</label><input class="input" id="cfg-pix" placeholder="CPF, telefone, e-mail ou chave aleatória" value="' + esc(state.settings.pixKey) + '"></div>' +
+    '<div class="field"><label for="cfg-sig">Assinatura (seu nome ou loja)</label><input class="input" id="cfg-sig" placeholder="Ex.: Alex · Loja do Alex" value="' + esc(state.settings.signature) + '"></div>' +
+    '<button type="submit" class="btn block">Salvar chave Pix e assinatura</button></form>' +
+    '<hr class="divider">' +
+    '<h3 class="title">Baixar o app e salvar no iPhone</h3>' +
+    '<p class="muted" style="margin-top:.4rem">Esta é a versão para baixar: um arquivo único, sem servidor. Estoque, notas, parcelas e configurações ficam salvos neste aparelho, no navegador. Ela começa vazia — o que estava na versão do Muse não vem junto.</p>' +
+    '<div class="actions"><button type="button" class="btn" data-action="download-app">' + I.download + " Baixar o app (arquivo HTML)</button></div>" +
+    '<ol class="steps">' +
+    "<li>Toque em <strong>Baixar o app</strong>. No iPhone abre a tela de compartilhar: escolha <strong>Salvar em Arquivos</strong>. Se aparecer um botão com o nome do arquivo, toque nele para baixar.</li>" +
+    "<li>Abra o arquivo e, se ele abrir fora do Safari, toque em <strong>Compartilhar</strong> e escolha abrir no <strong>Safari</strong>.</li>" +
+    "<li>Com o app aberto no Safari, toque em <strong>Compartilhar</strong> (o quadrado com a seta para cima).</li>" +
+    "<li>Role a lista e toque em <strong>“Adicionar à Tela de Início”</strong>, confirme o nome e toque em <strong>“Adicionar”</strong>. O ícone fica na tela inicial, como um aplicativo.</li>" +
+    "</ol>" +
+    '<p class="muted" style="margin-top:.7rem">Importante: use sempre o mesmo ícone/arquivo aberto no Safari, pois os dados ficam guardados naquele navegador. Se limpar os dados do Safari, eles somem — por isso vale baixar a cópia de segurança de vez em quando.</p>' +
+    '<hr class="divider">' +
+    '<h3 class="title">Cópia de segurança dos dados</h3>' +
+    '<p class="muted" style="margin-top:.4rem">Baixe um arquivo com todo o estoque, notas e histórico. Se trocar de aparelho ou limpar o Safari, restaure por aqui.</p>' +
+    '<div class="actions"><button type="button" class="btn secondary" data-action="export-backup">' + I.download + " Baixar cópia de segurança</button>" +
+    '<button type="button" class="btn secondary" data-action="import-backup">Restaurar cópia…</button></div>');
+  document.getElementById("settings-form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    state.settings.pixKey = document.getElementById("cfg-pix").value.trim();
+    state.settings.signature = document.getElementById("cfg-sig").value.trim();
+    save(); closeSheet(); render();
+    toast("Chave Pix e assinatura salvas para os lembretes.");
+  });
+}
+
+/* ---------- ações ---------- */
+document.addEventListener("click", function (e) {
+  var el = e.target.closest("[data-action]");
+  if (!el) return;
+  var action = el.getAttribute("data-action");
+  var id = el.getAttribute("data-id");
+  if (action === "tab") { ui.tab = el.getAttribute("data-tab"); ui.detailId = null; render(); window.scrollTo(0, 0); }
+  else if (action === "settings") openSettings();
+  else if (action === "close-sheet") closeSheet();
+  else if (action === "download-app") downloadApp();
+  else if (action === "export-backup") exportBackup();
+  else if (action === "import-backup") document.getElementById("import-file").click();
+  else if (action === "fab") { if (ui.tab === "estoque") openStockForm(null); else openNoteForm(null, null); }
+  else if (action === "new-stock") openStockForm(null);
+  else if (action === "go-stock") { closeSheet(); ui.tab = "estoque"; ui.detailId = null; render(); openStockForm(null); }
+  else if (action === "clear-search") { ui.search = ""; render(); }
+  else if (action === "clear-stock-search") { ui.stockSearch = ""; render(); }
+  else if (action === "filter") { ui.filter = el.getAttribute("data-filter"); render(); }
+  else if (action === "open-note") { ui.detailId = id; render(); window.scrollTo(0, 0); }
+  else if (action === "back") { ui.detailId = null; ui.tab = "notas"; render(); }
+  else if (action === "whats") remindWhatsApp(el.getAttribute("data-note"), el.getAttribute("data-inst"));
+  else if (action === "notify") {
+    if (typeof Notification === "undefined") { toast("Este navegador não suporta notificações; os lembretes continuam aqui no app."); return; }
+    Notification.requestPermission().then(function (perm) {
+      toast(perm === "granted" ? "Notificações ativadas para vencimentos próximos." : "Notificações não autorizadas; os lembretes continuam aqui no app.");
+      render(); maybeNotify();
+    }).catch(function () { toast("Não foi possível ativar as notificações neste aparelho."); });
+  }
+  else if (action === "stock-plus" || action === "stock-minus") {
+    var item = state.stock.find(function (s) { return s.id === id; });
+    if (item) { item.quantity = Math.max(0, item.quantity + (action === "stock-plus" ? 1 : -1)); save(); render(); }
+  }
+  else if (action === "sell-stock") openNoteForm(null, id);
+  else if (action === "edit-stock") openStockForm(state.stock.find(function (s) { return s.id === id; }));
+  else if (action === "delete-stock") {
+    var it = state.stock.find(function (s) { return s.id === id; });
+    if (!it) return;
+    confirmSheet("Excluir do estoque?", '"' + it.name + '" sai da lista de itens. As notas já criadas com ele continuam como estão.',
+      function () {
+        state.stock = state.stock.filter(function (s) { return s.id !== id; });
+        state.notes.forEach(function (n) { if (n.stockItemId === id) n.stockItemId = null; });
+        save(); closeSheet(); render(); toast("Item removido do estoque.");
+      });
+  }
+  else if (action === "edit-note") openNoteForm(state.notes.find(function (n) { return n.id === id; }), null);
+  else if (action === "delete-note") {
+    var note = state.notes.find(function (n) { return n.id === id; });
+    if (!note) return;
+    confirmSheet("Excluir esta nota?",
+      "A nota de " + note.clientName + " (" + itemLabel(note) + ", " + brl(note.totalCents) + ") e todo o histórico dela serão apagados. A quantidade vendida volta para o estoque.",
+      function () {
+        var s = state.stock.find(function (x) { return x.id === note.stockItemId; });
+        if (s) s.quantity += note.itemQuantity;
+        state.notes = state.notes.filter(function (n) { return n.id !== id; });
+        ui.detailId = null; save(); closeSheet(); render();
+        toast("Nota excluída e quantidade devolvida ao estoque.");
+      });
+  }
+  else if (action === "pay") {
+    var n2 = state.notes.find(function (n) { return n.id === el.getAttribute("data-note"); });
+    if (n2) { var inst = n2.installments.find(function (i) { return i.id === el.getAttribute("data-inst"); }); if (inst) openPaymentForm(n2, inst); }
+  }
+  else if (action === "delete-payment") {
+    var n3 = state.notes.find(function (n) { return n.id === el.getAttribute("data-note"); });
+    if (!n3) return;
+    var pay = n3.payments.find(function (p) { return p.id === id; });
+    if (!pay) return;
+    confirmSheet("Remover este pagamento?",
+      brl(pay.amountCents) + " da parcela " + pay.installmentNumber + " (" + fmtDate(pay.paidAt) + ") sai do histórico e o saldo da parcela volta a ficar em aberto.",
+      function () {
+        var inst2 = n3.installments.find(function (i) { return i.id === pay.installmentId; });
+        if (inst2) inst2.paidCents = Math.max(0, inst2.paidCents - pay.amountCents);
+        n3.payments = n3.payments.filter(function (p) { return p.id !== id; });
+        save(); closeSheet(); render(); toast("Pagamento removido; saldo da parcela restaurado.");
+      });
+  }
+});
+document.getElementById("import-file").addEventListener("change", function (e) {
+  if (e.target.files && e.target.files[0]) importBackup(e.target.files[0]);
+  e.target.value = "";
+});
+document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeSheet(); });
+
+/* ---------- notificação ao abrir ---------- */
+var notified = false;
+function maybeNotify() {
+  if (notified || typeof Notification === "undefined" || Notification.permission !== "granted") return;
+  var due = [];
+  allViews().forEach(function (v) { v.insts.forEach(function (inst) {
+    if (inst.paidCents < inst.amountCents && daysUntil(inst.dueDate) <= 7) due.push({ v: v, inst: inst });
+  }); });
+  if (!due.length) return;
+  notified = true;
+  try {
+    var f = due[0];
+    new Notification("Nota Promissória Digital", { body: due.length === 1
+      ? f.v.note.clientName + ": parcela " + f.inst.number + " " + dueLabel(f.inst.dueDate) + " (" + brl(f.inst.amountCents - f.inst.paidCents) + ")."
+      : due.length + " parcelas vencidas ou vencendo nos próximos 7 dias." });
+  } catch (e) { /* lembretes no app continuam visíveis */ }
+}
+try {
+  render();
+} catch (e) {
+  /* Nunca deixar a tela em branco: se algo falhar ao abrir, mostra o erro
+     e o caminho para abrir no Safari, em vez de só o fundo verde. */
+  document.getElementById("app").innerHTML =
+    '<section class="card glass" aria-label="Erro ao abrir o app">' +
+    '<h2 class="title" style="font-size:1.3rem">O app não carregou nesta tela</h2>' +
+    '<p class="muted" style="margin-top:.5rem">Isso acontece na pré-visualização do arquivo dentro do WhatsApp ou do app Arquivos, que não executa o app. Toque em <strong>Compartilhar</strong> (o quadrado com a seta para cima, no topo) e escolha <strong>“Abrir no Safari”</strong>. No Safari o app abre completo e dá para salvar na tela inicial.</p>' +
+    '<p class="muted" style="margin-top:.5rem">Detalhe técnico: ' + esc(e && e.message ? e.message : e) + "</p></section>";
+}
+try { maybeNotify(); } catch (e) { /* lembretes no app continuam visíveis */ }
+</script>
+</body>
+</html>
