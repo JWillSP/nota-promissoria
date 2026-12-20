@@ -74,6 +74,12 @@ h1,h2,h3{margin:0}
 .searchbar{display:flex;align-items:center;gap:.5rem;border-radius:999px;padding:.25rem .4rem .25rem 1rem;margin-bottom:.75rem;color:var(--dim)}
 .searchbar input{flex:1;min-width:0;border:0;background:transparent;outline:none;padding:.6rem 0;font-size:1rem;color:var(--text)}
 .searchbar input::placeholder{color:var(--dim)}
+.row>.input{min-width:0}
+#scanner{margin:auto;width:min(92vw,28rem);max-height:92dvh;padding:1rem;border:none;border-radius:22px;background:var(--surface-solid);color:var(--text)}
+#scanner::backdrop{background:rgba(0,0,0,.65)}
+#scanner video{display:block;width:100%;max-height:44dvh;background:#111;border-radius:14px;margin:.75rem 0}
+#scanner video[hidden]{display:none}
+#scanner .row{margin-top:.65rem}
 .chips{display:flex;flex-wrap:wrap;gap:.45rem;margin-bottom:.9rem;align-items:center}
 .chip{border-radius:999px;padding:.55rem 1rem;font-weight:800;font-size:.88rem;background:var(--chip);color:var(--dim);min-height:44px}
 .chip[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
@@ -227,6 +233,7 @@ function toast(msg) {
 /* ---------- ícones ---------- */
 function ic(path) { return '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + path + "</svg>"; }
 var I = {
+  scan: ic('<path d="M3 7V3h4m10 0h4v4M3 17v4h4m10 0h4v-4M6 7v10m3-10v10m3-10v10M15 7h3v3h-3zM15 14h3v3h-3z"/>'),
   receipt: ic('<path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M8 8h8M8 12h8M8 16h5"/>'),
   box: ic('<path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/>'),
   gear: ic('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/>'),
@@ -438,7 +445,7 @@ function renderNotas() {
   }
 
   html += '<div class="searchbar glass">' + I.search +
-    '<input type="search" id="search" aria-label="Buscar por cliente, item ou telefone" placeholder="Buscar cliente, item ou telefone…" value="' + esc(ui.search) + '">' +
+    '<input type="search" id="search" aria-label="Buscar por cliente, item, código ou telefone" placeholder="Cliente, item, código ou telefone…" value="' + esc(ui.search) + '">' + scanButton("search") +
     (ui.search ? '<button type="button" class="iconbtn" data-action="clear-search" aria-label="Limpar busca">' + I.x + "</button>" : "") + "</div>";
 
   var filters = [["todas", "Todas"], ["abertas", "Em aberto"], ["vencidas", "Vencidas"], ["breve", "Vence em breve"], ["quitadas", "Quitadas"]];
@@ -451,13 +458,14 @@ function renderNotas() {
     }).join("") + "</select></div>";
 
   var q = normalize(ui.search.trim());
+  var codes = new Map(state.stock.map(function (s) { return [s.id, s.barcode]; }));
   var visible = views.filter(function (v) {
     if (ui.filter === "abertas" && v.status === "quitada") return false;
     if (ui.filter === "vencidas" && v.status !== "vencida") return false;
     if (ui.filter === "breve" && v.status !== "breve" && v.status !== "vencida") return false;
     if (ui.filter === "quitadas" && v.status !== "quitada") return false;
     if (!q) return true;
-    return normalize(v.note.clientName + " " + v.note.item + " " + v.note.clientContact).indexOf(q) >= 0;
+    return normalize([v.note.clientName, v.note.item, v.note.clientContact, v.note.barcode, codes.get(v.note.stockItemId)].join(" ")).includes(q);
   });
   visible.sort(function (a, b) {
     if (ui.sort === "saldo") return b.remaining - a.remaining;
@@ -503,11 +511,11 @@ function renderEstoque() {
   html += '<p class="sub" style="margin-top:1rem">Cadastre aqui o item e a quantidade. Ao criar uma nota, você seleciona o item nesta lista e a quantidade vendida sai do estoque automaticamente.</p></section>';
 
   html += '<div class="searchbar glass">' + I.search +
-    '<input type="search" id="stock-search" aria-label="Buscar item no estoque" placeholder="Buscar item do estoque…" value="' + esc(ui.stockSearch) + '">' +
+    '<input type="search" id="stock-search" aria-label="Buscar item no estoque" placeholder="Nome ou código…" value="' + esc(ui.stockSearch) + '">' + scanButton("stock-search") +
     (ui.stockSearch ? '<button type="button" class="iconbtn" data-action="clear-stock-search" aria-label="Limpar busca do estoque">' + I.x + "</button>" : "") + "</div>";
 
   var q = normalize(ui.stockSearch.trim());
-  var list = state.stock.filter(function (i) { return !q || normalize(i.name + " " + i.notes).indexOf(q) >= 0; })
+  var list = state.stock.filter(function (i) { return !q || normalize([i.name, i.notes, i.barcode].join(" ")).includes(q); })
     .sort(function (a, b) {
       var aa = a.quantity <= a.minQuantity ? 0 : 1, bb = b.quantity <= b.minQuantity ? 0 : 1;
       return aa - bb || a.name.localeCompare(b.name, "pt-BR");
@@ -527,6 +535,7 @@ function renderEstoque() {
       '<div class="row"><span class="avatar' + (out ? " red" : low ? " amber" : "") + '">' + I.box + '</span>' +
       '<div class="grow"><h3 class="title">' + esc(item.name) + '</h3><p class="muted">' +
       (item.priceCents > 0 ? brl(item.priceCents) + " cada · " + brl(item.priceCents * item.quantity) + " em estoque" : "Sem preço cadastrado") +
+      (item.barcode ? ' · <span style="overflow-wrap:anywhere">' + esc(item.barcode) + "</span>" : "") +
       (item.notes ? " · " + esc(item.notes) : "") + "</p></div>" +
       '<span class="pill ' + (out ? "red" : low ? "amber" : "green") + '">' + (out ? "Esgotado" : low ? "Estoque baixo" : "Em estoque") + "</span></div>" +
       '<div class="row" style="margin-top:1rem;flex-wrap:wrap"><div class="qty" aria-label="Quantidade de ' + esc(item.name) + '">' +
@@ -658,11 +667,130 @@ function bindMoneyInputs(root) {
   });
 }
 
+function scanButton(target) {
+  return '<button type="button" class="iconbtn" data-action="scan" data-id="' + target +
+    '" aria-label="Ler código de barras ou QR Code">' + I.scan + '</button>';
+}
+async function barcodeReader() {
+  if (!window.ZXing) await new Promise(function (resolve, reject) {
+    var script = document.createElement("script");
+    script.src = "https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js";
+    script.integrity = "sha384-BzBxP10ZE72aitqj5UMmUsbKFliP/DZqA8Wq+BNNhlIJDGoEd1tpkMYXOg9+n6sB";
+    script.crossOrigin = "anonymous";
+    script.onload = resolve;
+    script.onerror = reject;
+    document.head.appendChild(script);
+    script.remove();
+  });
+  var f = ZXing.BarcodeFormat;
+  var formats = [f.EAN_13, f.EAN_8, f.UPC_A, f.UPC_E, f.CODE_128, f.CODE_39, f.CODE_93, f.ITF, f.CODABAR, f.QR_CODE];
+  var reader = new ZXing.MultiFormatReader();
+  reader.setHints(new Map([[ZXing.DecodeHintType.POSSIBLE_FORMATS, formats]]));
+  return reader;
+}
+function applyCode(target, code) {
+  if (!code || /[\r\n]/.test(code)) return "Informe um código em uma única linha.";
+  if (target.id === "nf-item") {
+    var item = state.stock.find(function (s) { return s.barcode === code; });
+    if (!item) return "Código não cadastrado no estoque.";
+    var option = Array.from(target.options).find(function (o) { return o.value === item.id; });
+    if (option.disabled) return item.name + " está esgotado.";
+    if (target.value !== item.id && !item.priceCents) document.getElementById("nf-total").value = "";
+    target.value = item.id;
+    target.dispatchEvent(new Event("change"));
+  } else {
+    target.value = code;
+    target.dispatchEvent(new Event("input"));
+  }
+}
+async function openScanner(target) {
+  var dialog = document.createElement("dialog");
+  dialog.id = "scanner";
+  dialog.setAttribute("aria-label", "Leitor de códigos");
+  dialog.innerHTML = '<div class="row"><h2 class="title grow">Ler código</h2><button class="iconbtn" type="button" aria-label="Fechar leitor">' + I.x + '</button></div>' +
+    '<video muted playsinline hidden></video><p class="muted" role="status">Abrindo câmera…</p>' +
+    '<form class="row"><input class="input" aria-label="Código manual" placeholder="Digite o código" required><button class="btn">Usar</button></form>' +
+    '<button type="button" class="btn secondary block" style="margin-top:.75rem">Tentar novamente</button>';
+  document.body.appendChild(dialog);
+  var video = dialog.querySelector("video"), status = dialog.querySelector("p"), input = dialog.querySelector("input");
+  var timer, stream;
+  var retry = dialog.lastElementChild;
+  retry.style.display = "none";
+  retry.onclick = function () { close(); openScanner(target); };
+  function stop() {
+    clearTimeout(timer);
+    if (stream) stream.getTracks().forEach(function (track) { track.stop(); });
+    video.srcObject = null;
+    video.hidden = true;
+    retry.style.display = "";
+  }
+  function close() {
+    stop();
+    document.removeEventListener("visibilitychange", hide);
+    window.removeEventListener("pagehide", close);
+    dialog.close();
+    dialog.remove();
+  }
+  function hide() { if (document.hidden) close(); }
+  function accept(value) {
+    stop();
+    var error = applyCode(target, value.trim());
+    if (!error) return close();
+    status.textContent = error;
+    input.value = value;
+  }
+  dialog.querySelector("button").onclick = close;
+  dialog.oncancel = function (e) { e.preventDefault(); close(); };
+  dialog.querySelector("form").onsubmit = function (e) { e.preventDefault(); accept(input.value); };
+  document.addEventListener("visibilitychange", hide);
+  window.addEventListener("pagehide", close);
+  dialog.showModal();
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({video: {facingMode: {ideal: "environment"}, width: {ideal: 1280}}, audio: false});
+    if (!dialog.open) return stop();
+    video.srcObject = stream;
+    video.hidden = false;
+    await video.play();
+    status.textContent = "Carregando leitor…";
+    var reader = await barcodeReader();
+    if (!dialog.open) return;
+    var canvas = document.createElement("canvas");
+    var ctx = canvas.getContext("2d", {willReadFrequently: true});
+    status.textContent = "Centralize o código de barras na horizontal ou enquadre o QR Code.";
+    function read() {
+      if (canvas.width !== video.videoWidth || canvas.height !== video.videoHeight) {
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+      }
+      try {
+        ctx.drawImage(video, 0, 0);
+        var source = new ZXing.HTMLCanvasElementLuminanceSource(canvas);
+        var result = reader.decodeWithState(new ZXing.BinaryBitmap(new ZXing.HybridBinarizer(source)));
+      } catch (err) {
+        if (err instanceof ZXing.NotFoundException || err instanceof ZXing.ChecksumException || err instanceof ZXing.FormatException) {
+          timer = setTimeout(read, 160);
+          return;
+        }
+        stop();
+        status.textContent = "Falha na leitura. Digite o código.";
+        return;
+      }
+      accept(result.getText());
+    }
+    read();
+  } catch (err) {
+    stop();
+    status.textContent = stream ? "Não foi possível carregar o leitor. Verifique a conexão ou digite o código." :
+      "Câmera indisponível. Permita o acesso no navegador ou digite o código.";
+  }
+}
+
 /* ---------- formulário de estoque ---------- */
 function openStockForm(item) {
   var v = item || { name: "", quantity: 1, priceCents: 0, minQuantity: 1, notes: "" };
   openSheet(item ? "Editar item do estoque" : "Cadastrar item no estoque",
     '<form id="stock-form">' +
+    '<div class="field"><label for="sf-code">Código de barras ou QR Code (opcional)</label><div class="row"><input class="input" id="sf-code" placeholder="Digite ou escaneie" value="' + esc(v.barcode) + '">' + scanButton("sf-code") + '</div></div>' +
     '<div class="field"><label for="sf-name">Nome do item *</label><input class="input" id="sf-name" placeholder="Ex.: Geladeira frost free" value="' + esc(v.name) + '"></div>' +
     '<div class="grid2"><div class="field"><label for="sf-qty">Quantidade em estoque</label><input class="input" id="sf-qty" inputmode="numeric" value="' + v.quantity + '"></div>' +
     '<div class="field"><label for="sf-min">Alertar quando restarem</label><input class="input" id="sf-min" inputmode="numeric" value="' + v.minQuantity + '"></div></div>' +
@@ -676,8 +804,13 @@ function openStockForm(item) {
     e.preventDefault();
     var name = document.getElementById("sf-name").value.trim();
     if (!name) { document.getElementById("sf-error").innerHTML = '<div class="alert red" role="alert">Informe o nome do item.</div>'; return; }
+    var barcode = document.getElementById("sf-code").value.trim();
+    if (barcode && state.stock.some(function (s) { return s !== item && s.barcode === barcode; })) {
+      document.getElementById("sf-error").innerHTML = '<div class="alert red" role="alert">Código já cadastrado em outro item.</div>';
+      return;
+    }
     var data = {
-      name: name,
+      name: name, barcode: barcode,
       quantity: Math.max(0, Math.min(1000000, Number(document.getElementById("sf-qty").value.replace(/\D/g, "")) || 0)),
       minQuantity: Math.max(0, Math.min(100000, Number(document.getElementById("sf-min").value.replace(/\D/g, "")) || 0)),
       priceCents: moneyValue("sf-price"),
@@ -716,13 +849,13 @@ function openNoteForm(note, preselectStockId) {
       '<div class="actions"><button type="button" class="btn small" data-action="go-stock">' + I.box + " Cadastrar no estoque</button></div></div></div>";
   } else {
     itemField = '<div class="field"><label for="nf-item">Item vendido (do estoque) *</label>' +
-      '<select class="input" id="nf-item" aria-label="Item vendido, selecionar do estoque">' +
+      '<div class="row"><select class="input" id="nf-item" aria-label="Item vendido, selecionar do estoque">' +
       '<option value="">Selecione o item do estoque…</option>' +
       state.stock.map(function (s) {
         var av = available(s);
         return '<option value="' + s.id + '"' + (v.stockItemId === s.id ? " selected" : "") + (av <= 0 ? " disabled" : "") + ">" +
           esc(s.name) + " — " + av + " em estoque" + (s.priceCents > 0 ? " · " + brl(s.priceCents) : "") + (av <= 0 ? " (esgotado)" : "") + "</option>";
-      }).join("") + "</select>" +
+      }).join("") + "</select>" + scanButton("nf-item") + "</div>" +
       '<div class="row" style="margin-top:.75rem"><label for="nf-qty" style="font-weight:800;color:var(--dim);font-size:.9rem">Quantidade vendida</label>' +
       '<span class="qty"><button type="button" class="iconbtn" id="nf-qty-minus" aria-label="Diminuir quantidade vendida">' + I.minus + "</button>" +
       '<input id="nf-qty" aria-label="Quantidade vendida" inputmode="numeric" value="' + v.itemQuantity + '">' +
@@ -815,7 +948,7 @@ function openNoteForm(note, preselectStockId) {
     var data = {
       clientName: client,
       clientContact: document.getElementById("nf-contact").value.trim(),
-      item: s.name, stockItemId: s.id, itemQuantity: qty(),
+      item: s.name, stockItemId: s.id, barcode: s.barcode || "", itemQuantity: qty(),
       totalCents: total, installmentsCount: count, frequency: freq, firstDueDate: first,
       notes: document.getElementById("nf-notes").value.trim()
     };
@@ -933,6 +1066,7 @@ document.addEventListener("click", function (e) {
   var id = el.getAttribute("data-id");
   if (action === "tab") { ui.tab = el.getAttribute("data-tab"); ui.detailId = null; render(); window.scrollTo(0, 0); }
   else if (action === "settings") openSettings();
+  else if (action === "scan") openScanner(document.getElementById(id));
   else if (action === "close-sheet") closeSheet();
   else if (action === "download-app") downloadApp();
   else if (action === "export-backup") exportBackup();
@@ -1006,7 +1140,7 @@ document.getElementById("import-file").addEventListener("change", function (e) {
   if (e.target.files && e.target.files[0]) importBackup(e.target.files[0]);
   e.target.value = "";
 });
-document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeSheet(); });
+document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !document.getElementById("scanner")) closeSheet(); });
 
 /* ---------- notificação ao abrir ---------- */
 var notified = false;
